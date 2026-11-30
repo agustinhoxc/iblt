@@ -1,0 +1,97 @@
+/* ============================================================================
+   IBLT — MOLDURA DO SITE (cores da marca, cabeçalho, rodapé, WhatsApp, aviso)
+   Carregado por TODAS as páginas, inclusive os diagnósticos.
+   As classes começam com "ib-" para não brigar com o CSS próprio de cada página.
+   ============================================================================ */
+:root{
+  /* Marca */
+  --petroleo:#10454F;
+  --petroleo-900:#0B3138;
+  --tecno:#4AA3B8;
+  --tecno-100:#E6F3F6;
+  --ouro:#B39A68;
+  --ouro-100:#F5F0E5;
+  /* Neutros */
+  --papel:#FFFFFF;
+  --nevoa:#F6F8F9;
+  --linha:#DDE4E7;
+  --tinta:#16242A;
+  --tinta-2:#51636B;
+  /* Estado */
+  --ok:#1F8A5B; --alerta:#B7791F; --erro:#B42318;
+  /* Tipografia — só fontes do sistema */
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  /* Forma */
+  --raio:14px; --raio-sm:8px;
+  --sombra:0 1px 2px rgba(16,69,79,.06),0 8px 24px rgba(16,69,79,.08);
+  --largura:1160px;
+}
+
+.ib-wrap{max-width:var(--largura);margin:0 auto;padding:0 24px;box-sizing:border-box}
+.ib-header *,.ib-footer *,.ib-aviso *{box-sizing:border-box}
+
+.ib-pular{position:absolute;left:-9999px;top:0;background:var(--petroleo);color:#fff;padding:10px 16px;z-index:200;font:700 15px var(--sans);border-radius:0 0 8px 0}
+.ib-pular:focus{left:0}
+
+/* ---------- Cabeçalho ---------- */
+#iblt-header{display:block;min-height:76px}
+.ib-header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--linha);font-family:var(--sans)}
+.ib-header .ib-wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px}
+.ib-marca{display:flex;align-items:center;gap:11px;color:var(--petroleo);text-decoration:none}
+.ib-marca svg{width:42px;height:42px;flex:none}
+.ib-marca-nome{display:block;font:700 1.45rem/1 var(--serif);letter-spacing:.06em;color:var(--petroleo)}
+.ib-marca-sub{display:block;font:400 .68rem/1.2 var(--sans);color:var(--tinta-2);margin-top:5px}
+.ib-menu{display:flex;align-items:center;gap:4px}
+.ib-menu a.ib-item{font:600 .95rem/1 var(--sans);color:var(--tinta);text-decoration:none;padding:12px 13px;border-bottom:3px solid transparent}
+.ib-menu a.ib-item:hover{color:var(--petroleo)}
+.ib-menu a.ib-item[aria-current="page"]{color:var(--petroleo);border-bottom-color:var(--ouro)}
+.ib-botao{display:inline-flex;align-items:center;justify-content:center;font:700 .92rem/1.2 var(--sans);background:var(--petroleo);color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;margin-left:10px;border:0;cursor:pointer}
+.ib-botao:hover{background:var(--petroleo-900);color:#fff}
+.ib-menu-botao{display:none;background:#fff;border:1px solid var(--linha);border-radius:var(--raio-sm);width:46px;height:46px;cursor:pointer;color:var(--petroleo);padding:0}
+.ib-menu-botao svg{width:22px;height:22px;display:block;margin:auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.ib-header a:focus-visible,.ib-header button:focus-visible,.ib-footer a:focus-visible,.ib-aviso a:focus-visible,.ib-aviso button:focus-visible,.ib-wa:focus-visible{outline:3px solid var(--tecno);outline-offset:3px;border-radius:4px}
+
+@media(max-width:1000px){
+  #iblt-header{min-height:66px}
+  .ib-header .ib-wrap{height:66px}
+  .ib-menu-botao{display:block}
+  .ib-menu{display:none;position:fixed;left:0;right:0;top:66px;bottom:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:14px 24px 28px;overflow:auto}
+  .ib-menu.ib-aberto{display:flex}
+  .ib-menu a.ib-item{font-size:1.15rem;padding:20px 2px;border-bottom:1px solid var(--linha)}
+  .ib-menu a.ib-item[aria-current="page"]{border-bottom-color:var(--ouro)}
+  .ib-botao.ib-no-menu{margin:24px 0 0;padding:16px}
+}
+/* nos diagnósticos o cabeçalho rola junto, para a barra de progresso ficar no topo */
+body[data-diag] .ib-header{position:static}
+
+/* ---------- Rodapé ---------- */
+.ib-footer{background:var(--petroleo-900);color:#B9CBCF;font:400 .94rem/1.6 var(--sans);margin-top:0}
+.ib-footer .ib-wrap{padding-top:60px;padding-bottom:28px}
+.ib-footer-grade{display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1.2fr;gap:40px}
+.ib-footer .ib-marca{color:#fff;margin-bottom:16px}
+.ib-footer .ib-marca-nome{color:#fff}
+.ib-footer .ib-marca-sub{color:#B9CBCF}
+.ib-footer p{margin:0;max-width:34ch}
+.ib-footer h2{font:700 .95rem/1.2 var(--sans);color:#fff;margin:0 0 16px;letter-spacing:0}
+.ib-footer ul{list-style:none;margin:0;padding:0}
+.ib-footer li{margin:0 0 10px}
+.ib-footer a{color:#B9CBCF;text-decoration:none}
+.ib-footer a:hover{color:#fff;text-decoration:underline}
+.ib-footer-fim{margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-wrap:wrap;gap:8px 26px;font-size:.84rem}
+.ib-footer-fim span:last-child{flex-basis:100%;color:#93A9AE}
+@media(max-width:900px){.ib-footer-grade{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.ib-footer-grade{grid-template-columns:1fr;gap:30px}}
+
+/* ---------- WhatsApp flutuante ---------- */
+.ib-wa{position:fixed;right:18px;bottom:18px;z-index:90;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 8px 22px rgba(11,49,56,.28)}
+.ib-wa svg{width:30px;height:30px;fill:#fff}
+
+/* ---------- Aviso de privacidade (uma única vez) ---------- */
+.ib-aviso{position:fixed;left:0;right:0;bottom:0;z-index:120;background:#fff;border-top:3px solid var(--ouro);box-shadow:0 -8px 24px rgba(16,69,79,.12);font:400 .92rem/1.5 var(--sans);color:var(--tinta)}
+.ib-aviso .ib-wrap{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.ib-aviso p{margin:0;flex:1 1 420px}
+.ib-aviso a{color:var(--petroleo);font-weight:700}
+.ib-aviso .ib-botao{margin:0}
+
+@media print{.ib-header,.ib-footer,.ib-wa,.ib-aviso{display:none!important}}

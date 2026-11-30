@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /servicos/_modelo.html
+Disallow: /casos/_modelo.html
+
+Sitemap: https://iblt.com.br/sitemap.xml

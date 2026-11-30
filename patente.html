@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IBLT — Diagnóstico de Propriedade Intelectual de Patente</title>
 <meta name="description" content="Diagnóstico de prontidão para depósito de patente (invenção ou modelo de utilidade) e captação de recursos. Instituto Brasileiro de Liderança Tecnológica.">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0F1419">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#10454F">
 <style>
 :root{
-  --bg:#0F1419; --bg-2:#141b22; --panel:#161f28; --panel-2:#1b2630;
-  --teal:#4AA3B8; --teal-dim:#38808F; --teal-soft:rgba(74,163,184,.12);
-  --white:#FFFFFF; --ink:#e8eef0; --muted:#8aa0a6; --line:rgba(74,163,184,.18);
-  --line-soft:rgba(255,255,255,.07);
-  --crit:#ff6b6b; --warn:#f6c453; --ok:#4AA3B8;
+  --bg:#FFFFFF; --bg-2:#F6F8F9; --panel:#FFFFFF; --panel-2:#F6F8F9;
+  --teal:#10454F; --teal-dim:#0B3138; --teal-soft:#E6F3F6;
+  --white:#10454F; --ink:#16242A; --muted:#51636B; --line:#DDE4E7;
+  --line-soft:#DDE4E7;
+  --crit:#B42318; --warn:#B7791F; --ok:#1F8A5B;
   --r:14px; --maxw:880px;
 }
 *{box-sizing:border-box}
@@ -201,23 +201,40 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   .topbar,.progress,form,.actions,.cta-wa,footer{display:none!important}
   .diag{display:block!important;padding:0}
 }
-</style>
-</head>
-<body>
 
-<!-- ============ TOP BAR ============ -->
-<div class="topbar">
-  <div class="wrap">
-    <div style="display:flex;align-items:center;gap:14px">
-      <a href="./" style="color:var(--muted);font-size:14px;text-decoration:none">&larr; Diagnósticos</a>
-      <div class="brand">
-        <svg class="mark" viewBox="0 0 120 120" fill="none" aria-hidden="true" style="color:var(--teal)"><g stroke="currentColor" stroke-linecap="round"><line x1="60.5" y1="16" x2="66.5" y2="104" stroke-width="3.5"/><line x1="19.5" y1="56.8" x2="101.5" y2="43.2" stroke-width="3.5"/><line x1="66.5" y1="104" x2="77.2" y2="70.4" stroke-width="2"/><line x1="77.2" y1="70.4" x2="101.5" y2="43.2" stroke-width="2"/></g><g fill="currentColor"><circle cx="66.5" cy="104" r="7.5"/><circle cx="19.5" cy="56.8" r="6.6"/><circle cx="60.5" cy="16" r="6"/><circle cx="101.5" cy="43.2" r="5.2"/><circle cx="77.2" cy="70.4" r="4"/></g></svg>
-        <span><b>IBLT</b><small>Liderança Tecnológica</small></span>
-      </div>
-    </div>
-    <span class="tag-pill">Diagnóstico · Patente</span>
-  </div>
-</div>
+/* ---------- Tema claro (repaginação 2026): só cores ---------- */
+body{background-image:none}
+.progress{top:0;background:rgba(255,255,255,.96)}
+.step.active .num{color:#fff}
+.btn-primary{color:#fff}
+.btn-primary:hover{background:#0B3138}
+input::placeholder,textarea::placeholder{color:#7B8B92}
+.pill.ok{background:#E3F3EC}.pill.warn{background:#FBF1DD}.pill.crit{background:#FBE7E4}
+.cta-wa:hover{background:#E6F3F6}
+.cond{background:#F6F8F9}
+.picker .res,.res{box-shadow:0 12px 30px rgba(16,69,79,.16)}
+
+/* ---------- Consentimento e aviso de sigilo (repaginação 2026) ---------- */
+.ib-consent{margin-top:22px;padding:18px 20px;border:1px solid #DDE4E7;border-radius:12px;background:#F6F8F9;font-size:14px;line-height:1.5;color:#16242A;text-align:left}
+.ib-consent label{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font-weight:400;color:#16242A;cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px}
+.ib-consent label:last-of-type{margin-bottom:0}
+.ib-consent input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;accent-color:#10454F}
+.ib-consent a{color:#10454F;font-weight:700}
+.ib-consent .ib-consent-erro{display:none;color:#B42318;font-weight:700;margin-top:10px}
+.ib-consent.erro{border-color:#B42318}
+.ib-consent.erro .ib-consent-erro{display:block}
+.ib-sigilo{margin:0 0 20px;padding:14px 16px;border-left:3px solid #B39A68;background:#F5F0E5;border-radius:0 10px 10px 0;font-size:14px;line-height:1.5;color:#16242A}
+.ib-voltar{max-width:880px;margin:0 auto;padding:16px 18px 0;font:400 14px/1.4 system-ui,Arial,sans-serif}
+.ib-voltar a{color:#10454F}
+</style>
+<link rel="stylesheet" href="/assets/iblt-chrome.css">
+<script src="/iblt-config.js"></script>
+<script src="/assets/iblt-layout.js" defer></script>
+</head>
+<body data-pagina="diagnosticos" data-diag data-wa="Olá! Quero conversar sobre o resultado do meu diagnóstico.">
+<div id="iblt-header"></div>
+<p class="ib-voltar"><a href="/diagnosticos.html">← Todos os diagnósticos</a></p>
+<div id="conteudo">
 
 <!-- ============ HEADER ============ -->
 <header class="head">
@@ -227,7 +244,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     <p>Mapeie a prontidão da sua invenção para depósito no INPI e identifique caminhos de patenteabilidade, titularidade e captação de recursos. Ao final, você recebe um diagnóstico personalizado com recomendações acionáveis.</p>
     <p class="lgpd">Em conformidade com a LGPD (Lei nº 13.709/18). As informações são tratadas
        exclusivamente para a elaboração deste diagnóstico, observando os princípios da finalidade,
-       necessidade e segurança. Nenhum dado é compartilhado sem autorização.</p>
+       necessidade e segurança. Nenhum dado é compartilhado sem autorização. <a href="/privacidade.html">Política de Privacidade</a></p>
   </div>
 </header>
 
@@ -513,8 +530,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     <p class="eyebrow">Diagnóstico IBLT</p>
     <div class="gauge">
       <svg width="200" height="200" viewBox="0 0 200 200">
-        <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/>
-        <circle id="gaugeArc" cx="100" cy="100" r="86" fill="none" stroke="#4AA3B8" stroke-width="14"
+        <circle cx="100" cy="100" r="86" fill="none" stroke="#DDE4E7" stroke-width="14"/>
+        <circle id="gaugeArc" cx="100" cy="100" r="86" fill="none" stroke="#10454F" stroke-width="14"
           stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="540"/>
       </svg>
       <div class="val"><b id="gaugeNum">0</b><small>Prontidão</small></div>
@@ -552,22 +569,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </div>
 </section>
 
-<footer>
-  <div class="wrap">
-    <span>&copy; <span id="yr"></span> IBLT &mdash; Instituto Brasileiro de Liderança Tecnológica</span>
-    <span>Universidade &middot; Indústria &middot; Governo</span>
-  </div>
-</footer>
+</div>
+<div id="iblt-footer"></div>
+<span id="yr" hidden></span>
 
 <!-- Configuração compartilhada — edite UMA única vez em ./iblt-config.js -->
-<script src="./iblt-config.js"></script>
-<!-- Cliente Supabase (para guardar os diagnósticos) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 /* =====================================================================
    IBLT · CONFIGURAÇÃO
-   Os valores reais (e-mail, WhatsApp e credenciais do Supabase) ficam em
+   Os valores reais (e-mail, WhatsApp e URL da planilha) ficam em
    ./iblt-config.js, no objeto window.IBLT_CONFIG. Os defaults abaixo só
    são usados se aquele arquivo não estiver presente.
    ===================================================================== */
@@ -670,7 +681,6 @@ function addAuthor(){
       <button type="button" class="rm">Remover</button></div>
     <div class="field"><label>Nome completo</label><input type="text" data-a="nome"></div>
     <div class="row c3">
-      <div class="field"><label>CPF</label><input type="text" data-a="cpf"></div>
       <div class="field"><label>Identidade nº</label><input type="text" data-a="rg"></div>
       <div class="field"><label>Órgão expedidor</label><input type="text" data-a="orgao"></div>
     </div>
@@ -816,8 +826,8 @@ function buildDiagnosis(d){
   const inv=(d.authors||[]).filter(a=>filled(a.nome));
   if(!inv.length){ titS-=30; titF.push({t:'Nenhum inventor identificado — informe ao menos um com dados completos.',c:'bad'}); }
   else {
-    const incompleto=inv.filter(a=>!filled(a.cpf)||!filled(a.email)).length;
-    titF.push(incompleto?{t:`${inv.length} inventor(es); ${incompleto} com dados incompletos (CPF/e-mail).`,c:'flag'}:{t:`${inv.length} inventor(es) com dados completos.`});
+    const incompleto=inv.filter(a=>!filled(a.email)).length;
+    titF.push(incompleto?{t:`${inv.length} inventor(es); ${incompleto} com dados incompletos (e-mail).`,c:'flag'}:{t:`${inv.length} inventor(es) com dados completos.`});
     const ext=inv.filter(a=>filled(a.instituicao)).length;
     if(ext){ titF.push({t:`${ext} inventor(es) com vínculo institucional — confirme se a instituição entra como cotitular.`,c:'flag'}); }
   }
@@ -916,7 +926,7 @@ function renderDiag(d,dia){
   $('#fundingBody').innerHTML = dia.funding;
   const waMsg=encodeURIComponent(`Olá! Acabei de gerar o Diagnóstico de PI de ${CFG.kindNoun} "${d.titulo}" (prontidão ${dia.overall}/100) e gostaria de falar com um especialista do IBLT.`);
   $('#waCta').href=`https://wa.me/${IBLT.whatsapp}?text=${waMsg}`;
-  saveToSupabase(d,dia);
+  saveToSheets(d,dia);
   if(IBLT.endpoint){ sendToEndpoint(d,dia); }
 }
 
@@ -1006,24 +1016,30 @@ Organização: ${d.contatoOrg||'—'}
   window.location.href=`mailto:${IBLT.email}?subject=${subject}&body=${body}`;
 });
 
-/* ---- Persistência no Supabase ---- */
-async function saveToSupabase(d,dia){
-  const cfg=(window.IBLT_CONFIG||{}).supabase;
+/* ---- Persistência no Google Sheets (Apps Script Web App) ----
+   Content-Type text/plain de propósito: evita o preflight de CORS no Apps Script,
+   que lê o corpo como texto e faz o JSON.parse do lado do servidor. */
+async function saveToSheets(d,dia){
+  const cfg=window.IBLT_CONFIG||{};
+  const url=cfg.webAppUrl||(cfg.sheets&&cfg.sheets.webAppUrl)||'';
   const st=$('#sendStatus');
-  const configured = cfg && cfg.url && cfg.anonKey && !/SEU-PROJETO|SUA_ANON_KEY/.test((cfg.url||'')+(cfg.anonKey||''));
-  if(!configured || !window.supabase){ return; }   // Supabase ainda não configurado: segue só com download/WhatsApp
+  if(!/^https:\/\/script\.google\.com\//.test(url)){ return; }   // sem planilha configurada: segue só com download/WhatsApp
   st.textContent='Salvando diagnóstico…'; st.className='send-status';
   try{
-    const client=window.supabase.createClient(cfg.url,cfg.anonKey);
-    const { error }=await client.from(cfg.table||'diagnosticos').insert({
+    const registro={
       tipo:CFG.kindReport, slug:CFG.slug, ativo:d.titulo,
       prontidao:dia.overall, tier:dia.tier, frl:dia.frl,
       contato_email:d.contatoEmail, contato_tel:d.contatoTel||null, contato_org:d.contatoOrg||null,
       eixos:dia.axes.map(a=>({eixo:a.name,score:a.score,status:a.label})),
       proximos_passos:dia.steps,
       dados:d
-    });
-    if(error) throw error;
+    };
+    registro.data_envio=new Date().toISOString();
+    registro.pagina=location.pathname;
+    registro.consentimento=!!(window.IBLT_CONSENT&&window.IBLT_CONSENT.aceite);
+    registro.aceita_conteudos=!!(window.IBLT_CONSENT&&window.IBLT_CONSENT.conteudos);
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(registro)});
+    if(!r.ok) throw new Error('HTTP '+r.status);
     st.textContent='✓ Diagnóstico salvo com segurança.'; st.className='send-status ok';
   }catch(e){
     st.textContent='Não foi possível salvar online agora — baixe o diagnóstico abaixo para não perdê-lo.'; st.className='send-status bad';
@@ -1046,6 +1062,23 @@ function sendToEndpoint(d,dia){
     else { st.textContent='Não foi possível enviar automaticamente — use os botões de download ou e-mail.'; st.className='send-status bad'; }
   }).catch(()=>{ st.textContent='Não foi possível enviar automaticamente — use os botões de download ou e-mail.'; st.className='send-status bad'; });
 }
+</script>
+<script>
+/* ---- Repaginação 2026: consentimento (LGPD) e aviso de sigilo ---- */
+(function(){
+  var ps=document.querySelectorAll('.panel');
+  if(!ps.length) return;
+  ps[0].insertAdjacentHTML('afterbegin','<p class="ib-sigilo"><strong>Não descreva aqui o segredo da sua invenção.</strong> Informe apenas o necessário para o diagnóstico. Detalhes técnicos sensíveis devem ser tratados depois, com termo de confidencialidade.</p>');
+  ps[ps.length-1].insertAdjacentHTML('beforeend','<div class="ib-consent" id="ibConsent"><label><input type="checkbox" id="ibAceite"> <span>Li a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e concordo com o uso dos meus dados para receber o resultado e o contato do IBLT sobre este pedido.</span></label><label><input type="checkbox" id="ibConteudos"> <span>Quero receber conteúdos e oportunidades de editais do IBLT. (opcional)</span></label><p class="ib-consent-erro" role="alert">Marque a primeira caixa para gerar o diagnóstico.</p></div>');
+  var caixa=document.getElementById('ibConsent'), aceite=document.getElementById('ibAceite');
+  aceite.addEventListener('change',function(){ if(aceite.checked) caixa.classList.remove('erro'); });
+  var gerar=generate;
+  generate=function(){
+    if(!aceite.checked){ caixa.classList.add('erro'); caixa.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    window.IBLT_CONSENT={aceite:true,conteudos:document.getElementById('ibConteudos').checked};
+    gerar();
+  };
+})();
 </script>
 </body>
 </html>
