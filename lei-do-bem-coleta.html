@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coleta de dados Lei do Bem | IBLT</title>
+<meta name="description" content="Formulário de coleta de dados do IBLT para a prestação de contas da Lei do Bem (FORMP&D).">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1E30">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  IBLT - Coleta de dados para o FORMP&D (Lei do Bem)
+  Página independente: não usa site.css nem site.js. As cores e fontes
+  repetem as do site (petróleo, profundo, ouro; Georgia e Arial).
+
+  Campos, opções e limites de caracteres seguem o Guia do Usuário FORMP&D
+  v1.1 (2026) e a planilha "Orientações de preenchimento FORMP&D 2026 v1.1"
+  do MCTI. O que é controle do IBLT está identificado na própria tela.
+
+  CONFIGURAÇÃO: edite o objeto CFG no início do script, no fim deste arquivo.
+  - anoBase: troque a cada ciclo; datas e textos se ajustam sozinhos.
+  - googleUrl: URL do Apps Script (termina em /exec) que grava os envios
+    na planilha do Google e os anexos no Google Drive.
+    O código do script está em iblt-lei-do-bem-apps-script.gs.
+  Sem googleUrl, o formulário gera um pacote .zip para envio por e-mail.
+-->
+<style>
+:root{
+  --profundo:#0A1E30; --petroleo:#10454F; --tecnologico:#2E6E7E; --ciano:#4AA3B8; --ouro:#B39A68; --ouro-escuro:#7A6436;
+  --tinta:#14212B; --texto:#3D4B57; --neblina:#5F6D79; --linha:#DCE3E7; --linha2:#C3CED4; --papel:#FFFFFF; --bruma:#F2F5F6;
+  --pet-bg:rgba(16,69,79,.07); --ouro-bg:rgba(179,154,104,.18); --erro:#A8322A; --ok:#1E7B4B;
+  --serif:Georgia,"Times New Roman",serif; --sans:Arial,"Helvetica Neue",Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bruma);color:var(--texto);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:700;line-height:1.2;margin:0;color:var(--tinta);letter-spacing:-.01em}
+h1{font-size:clamp(1.8rem,3.4vw,2.5rem);text-wrap:balance} h2{font-size:1.6rem} h3{font-size:1.22rem} h4{font-size:1.05rem}
+p{margin:0 0 .8em;max-width:70ch} a{color:var(--tecnologico)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ciano);outline-offset:2px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* topo */
+.top{position:sticky;top:0;z-index:30;background:var(--profundo);color:#C9D3DA}
+.topin{display:flex;align-items:center;gap:8px 18px;padding:10px 24px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;color:#fff;text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none;color:var(--ouro)}
+.brand b{font:700 1.3rem var(--serif);letter-spacing:.06em;color:#fff;line-height:1}
+.brand span{color:#AFC0CB;font-size:.9rem}
+.saved{color:#AFC0CB;font-size:.82rem}
+.top .lk{background:none;border:1px solid rgba(255,255,255,.28);border-radius:4px;color:#fff;font-size:.85rem;padding:6px 12px;cursor:pointer;text-decoration:none}
+.top .lk:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:var(--petroleo);border:2px solid var(--petroleo);border-radius:4px;padding:11px 20px;font-weight:700;font-size:.96rem;line-height:1.2;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--petroleo);color:#fff}
+.btn.sm{padding:7px 12px;font-size:.85rem;border-width:1px}
+.btn.pri{background:var(--petroleo);color:#fff}
+.btn.pri:hover{background:var(--profundo);border-color:var(--profundo)}
+.btn.ghost{background:none;border-color:transparent;color:var(--neblina);font-weight:400}
+.btn.ghost:hover{background:none;color:var(--tinta);border-color:var(--linha2)}
+.btn.danger,.btn.danger:hover{color:var(--erro)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* régua do calendário */
+.rail{padding:2px 24px 12px;max-width:1240px;margin:0 auto}
+.railtx{font-size:.9rem;color:#AFC0CB;margin-bottom:8px}
+.railtx strong{color:#fff;font-weight:400}
+.railbar{position:relative;display:grid;gap:3px;height:8px}
+.railbar i{background:rgba(255,255,255,.16);border-radius:2px}
+.railbar i.done{background:var(--tecnologico)} .railbar i.now{background:var(--ouro)}
+.railbar u{position:absolute;top:-4px;width:2px;height:16px;background:#fff;border-radius:1px}
+.raillab{display:grid;gap:3px;margin-top:5px;font-size:.74rem;color:#8FA3AF}
+.raillab span.now{color:var(--ouro)}
+
+/* estrutura */
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.side{position:sticky;top:112px;align-self:start;padding:28px 10px 24px 24px;max-height:calc(100vh - 112px);overflow:auto}
+.navb{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:4px;color:var(--texto);padding:9px 10px;margin-bottom:2px}
+.navb:hover{background:#fff;color:var(--tinta)}
+.navb.on{background:#fff;border-color:var(--linha);border-left:4px solid var(--ouro);color:var(--tinta);font-weight:700}
+.navb .n{width:26px;height:26px;border-radius:50%;border:1px solid var(--linha2);display:grid;place-items:center;font-size:.8rem;font-weight:400;background:#fff}
+.navb.on .n{border-color:var(--petroleo);color:var(--petroleo)}
+.navb.ok .n{background:var(--petroleo);border-color:var(--petroleo);color:#fff}
+.navb small{font-size:.74rem;color:var(--neblina);font-weight:400}
+.navb .t small{display:block}
+main{padding:36px 28px 120px;min-width:0}
+.wrap{max-width:860px}
+.lead{color:var(--texto);font-size:1.08rem;margin:.6em 0 1.4em;max-width:64ch}
+.who{display:inline-block;font-size:.82rem;color:var(--petroleo);background:#fff;border:1px solid var(--linha);border-radius:999px;padding:3px 13px;margin:10px 0 0}
+.filete{display:block;width:56px;height:3px;background:var(--ouro);margin-bottom:18px}
+.block{background:#fff;border:1px solid var(--linha);border-top:4px solid var(--petroleo);border-radius:4px;padding:24px 26px;margin:22px 0}
+.block>h3{margin-bottom:6px}
+.block>.bi{color:var(--neblina);font-size:.93rem;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 16px;margin-top:18px}
+.f{grid-column:span 6;position:relative;min-width:0}
+.f.w1{grid-column:span 2} .f.w2{grid-column:span 3} .f.w3{grid-column:span 4}
+.lab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:7px;font-size:.93rem;color:var(--tinta)}
+.lab label,.lab .lt{font-weight:700}
+.tag{font-size:.72rem;border-radius:999px;padding:1px 9px;font-weight:400;font-family:var(--sans)}
+.tag.opc{color:var(--neblina);border:1px solid var(--linha2)}
+.tag.crit{color:var(--ouro-escuro);background:var(--ouro-bg)}
+input[type=text],input[type=email],input[type=date],textarea,select{width:100%;background:#fff;color:var(--tinta);border:1px solid var(--linha2);border-radius:4px;padding:11px 12px;font:inherit}
+input:disabled{background:var(--bruma);color:var(--neblina)}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--neblina) 50%),linear-gradient(135deg,var(--neblina) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px;text-overflow:ellipsis}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--petroleo);box-shadow:0 0 0 3px var(--pet-bg)}
+input::placeholder,textarea::placeholder{color:#9AA7B1}
+.cnt{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;color:var(--neblina);margin-top:4px}
+.cnt .over{color:var(--erro);font-weight:700} .cnt .near{color:var(--ouro-escuro);font-weight:700}
+.warn{font-size:.82rem;color:var(--erro);margin-top:5px}
+.hint{font-size:.84rem;color:var(--neblina);margin-top:6px}
+
+/* balão de ajuda */
+.tip{display:inline-flex}
+.tip>button{width:20px;height:20px;border-radius:50%;border:0;background:var(--petroleo);color:#fff;font-size:.74rem;font-weight:700;padding:0;line-height:1}
+.tip>span{display:none;position:absolute;left:0;top:30px;z-index:20;width:min(400px,calc(100vw - 60px));background:var(--profundo);border-radius:4px;padding:13px 15px;font-size:.86rem;font-weight:400;line-height:1.5;color:#E3EAEE;box-shadow:0 14px 34px rgba(10,30,48,.28)}
+.tip:hover>span,.tip:focus-within>span{display:block}
+
+/* como escrever */
+details.how{margin:0 0 8px;border-left:3px solid var(--ouro);padding-left:12px}
+details.how summary{cursor:pointer;color:var(--petroleo);font-size:.86rem;font-weight:700;list-style:none}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary::before{content:"+ "} details.how[open] summary::before{content:"\2212  "}
+details.how ol{margin:8px 0 4px;padding-left:20px;color:var(--texto);font-size:.88rem}
+details.how li{margin-bottom:4px}
+
+/* opções personalizadas */
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts.col{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.opt{position:relative;display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--linha2);border-radius:4px;padding:10px 14px;cursor:pointer;color:var(--tinta);transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--tecnologico)}
+.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt .bx{flex:none;width:20px;height:20px;border:1.5px solid var(--linha2);border-radius:3px;display:grid;place-items:center;margin-top:2px;background:#fff}
+.opt.r .bx{border-radius:50%}
+.opt .bx::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.opt.r .bx::after{width:8px;height:8px;border:0;border-radius:50%;background:#fff;transform:none}
+.opt:has(input:checked){border-color:var(--petroleo);background:var(--pet-bg);box-shadow:inset 0 0 0 1px var(--petroleo)}
+.opt:has(input:checked) .bx{background:var(--petroleo);border-color:var(--petroleo)}
+.opt:has(input:checked) .bx::after{opacity:1}
+.opt:has(input:focus-visible){outline:3px solid var(--ciano);outline-offset:2px}
+.opt small{display:block;color:var(--neblina);font-size:.8rem;margin-top:2px;line-height:1.4}
+
+/* listas */
+.listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.item{background:var(--bruma);border:1px solid var(--linha);border-radius:4px;margin-top:10px}
+.item>summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;color:var(--tinta)}
+.item>summary::-webkit-details-marker{display:none}
+.item>summary::before{content:"";width:8px;height:8px;border:solid var(--neblina);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s;flex:none}
+.item[open]>summary::before{transform:rotate(45deg)}
+.item>summary .ti{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.item>summary .pg{font-size:.78rem;color:var(--neblina)} .item>summary .pg.ok{color:var(--ok);font-weight:700}
+.item>.grid{padding:4px 16px 18px;margin-top:0}
+.empty{border:1px dashed var(--linha2);border-radius:4px;padding:18px;color:var(--neblina);font-size:.92rem;margin-top:10px;background:var(--bruma)}
+
+/* arquivos */
+.drop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--linha2);border-radius:4px;padding:12px 14px;background:var(--bruma)}
+.drop.over{border-color:var(--petroleo);background:var(--pet-bg)}
+.drop span{color:var(--neblina);font-size:.86rem}
+.files{list-style:none;margin:8px 0 0;padding:0}
+.files li{display:flex;align-items:center;gap:10px;font-size:.88rem;padding:6px 10px;background:var(--bruma);border:1px solid var(--linha);border-radius:4px;margin-top:4px;color:var(--tinta)}
+.files li b{font-weight:400;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li small{color:var(--neblina)} .files li.miss b{color:var(--erro)}
+
+/* projetos */
+.pcard{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--linha);border-top:4px solid var(--petroleo);border-radius:4px;padding:20px 24px;margin-top:12px}
+.pcard h3{margin-bottom:4px}
+.pcard .meta{color:var(--neblina);font-size:.86rem}
+.bar{height:6px;background:var(--linha);border-radius:3px;overflow:hidden;margin-top:10px;max-width:320px}
+.bar i{display:block;height:100%;background:var(--ouro)}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--linha2);margin:22px 0 0}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--texto);padding:10px 14px;margin-bottom:-1px;font-weight:700;font-size:.95rem}
+.tabs button.on{color:var(--petroleo);border-bottom-color:var(--ouro)}
+.tabs button small{margin-left:6px;font-size:.74rem;color:var(--neblina);font-weight:400} .tabs button small.ok{color:var(--ok)}
+
+/* início */
+.phases{margin:20px 0 0;padding:0;list-style:none;border-left:2px solid var(--linha);margin-left:9px}
+.phases li{position:relative;padding:0 0 26px 28px}
+.phases li::before{content:"";position:absolute;left:-10px;top:4px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--linha2)}
+.phases li.done::before{background:var(--tecnologico);border-color:var(--tecnologico)}
+.phases li.now::before{background:var(--ouro);border-color:var(--ouro);box-shadow:0 0 0 5px var(--ouro-bg)}
+.phases .when{color:var(--neblina);font-size:.86rem}
+.phases .here{display:inline-block;margin-left:8px;font-size:.76rem;color:var(--profundo);background:var(--ouro);border-radius:999px;padding:2px 10px;font-family:var(--sans);font-weight:700;vertical-align:middle;letter-spacing:0}
+.phases dl{display:grid;grid-template-columns:130px 1fr;gap:4px 14px;margin:10px 0 0;font-size:.93rem}
+.phases dt{color:var(--neblina)} .phases dd{margin:0}
+.dead{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.dead div{border:1px solid var(--linha);border-radius:4px;padding:14px 16px;background:var(--bruma);color:var(--tinta)}
+.dead b{display:block;font:700 1.55rem var(--serif);color:var(--petroleo)}
+.dead small{color:var(--neblina)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.two ul{margin:8px 0 0;padding-left:18px;font-size:.93rem} .two li{margin-bottom:5px}
+.yes h4{color:var(--ok)} .no h4{color:var(--erro)}
+.rule{font:400 1.25rem/1.4 var(--serif);color:var(--tinta);border-left:3px solid var(--ouro);padding:4px 0 4px 16px;margin:16px 0}
+.alert{border:1px solid var(--erro);background:#FBEDEB;border-radius:4px;padding:12px 16px;font-size:.92rem;margin-top:14px;color:var(--tinta)}
+.info{border:1px solid var(--linha);background:var(--bruma);border-radius:4px;padding:14px 16px;font-size:.92rem;margin-top:4px}
+
+/* tabelas */
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:12px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--linha)}
+th{color:var(--neblina);font-weight:400;font-size:.84rem} td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.rec{padding-left:26px} td.rec2{padding-left:44px}
+tfoot td{border-bottom:0;font-weight:700;color:var(--tinta)}
+.scroll{overflow-x:auto}
+.pend{margin:10px 0 0;padding-left:18px;font-size:.9rem;columns:2;column-gap:30px}
+.pend li{margin-bottom:4px;break-inside:avoid}
+
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:22px;border-top:1px solid var(--linha2)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--profundo);color:#fff;border-radius:4px;padding:13px 18px;z-index:50;box-shadow:0 14px 34px rgba(10,30,48,.3);max-width:90vw}
+.legal{color:var(--neblina);font-size:.8rem;margin-top:40px;max-width:72ch}
+.hp{position:absolute;left:-9999px}
+#print{display:none}
+
+@media (max-width:900px){
+  .top{position:static} .saved{width:100%}
+  .shell{grid-template-columns:1fr}
+  nav.side{position:static;display:flex;gap:6px;overflow-x:auto;max-height:none;padding:12px 16px;border-bottom:1px solid var(--linha);background:#fff}
+  .navb{width:auto;white-space:nowrap;margin:0;grid-template-columns:26px auto}
+  .navb.on{border-left-width:1px;border-bottom:3px solid var(--ouro)}
+  .navb .t small,.navb>small{display:none}
+  main{padding:24px 16px 100px}
+  .block{padding:20px 16px}
+  .f.w1,.f.w2,.f.w3{grid-column:span 6}
+  .two{grid-template-columns:1fr} .pend{columns:1}
+  .raillab{display:none} .phases dl{grid-template-columns:1fr}
+  .pcard{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  .top,.shell,.toast{display:none!important}
+  #print{display:block;padding:0 10mm}
+  #print h1{font-size:18pt;margin-bottom:4pt} #print h2{font-size:14pt;margin:16pt 0 6pt;border-bottom:1px solid #999}
+  #print h3{font-size:12pt;margin:10pt 0 4pt} #print h4{font-size:11pt;margin:8pt 0 2pt}
+  #print dl{display:grid;grid-template-columns:38% 1fr;gap:3pt 10pt;margin:0}
+  #print dt{color:#444} #print dd{margin:0;white-space:pre-wrap}
+  #print .sub{margin-left:10pt;border-left:2px solid #ccc;padding-left:8pt}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <a class="brand" href="lei-do-bem.html" title="Voltar à página da Lei do Bem">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="60.5" y1="16" x2="66.5" y2="104" stroke-width="2.6"/><line x1="19.5" y1="56.8" x2="101.5" y2="43.2" stroke-width="2.6"/><line x1="66.5" y1="104" x2="77.2" y2="70.4" stroke-width="1.5"/><line x1="77.2" y1="70.4" x2="101.5" y2="43.2" stroke-width="1.5"/></g><g fill="currentColor"><circle cx="66.5" cy="104" r="6"/><circle cx="19.5" cy="56.8" r="5.2"/><circle cx="60.5" cy="16" r="4.7"/><circle cx="101.5" cy="43.2" r="4"/><circle cx="77.2" cy="70.4" r="3"/></g></svg>
+      <b>IBLT</b><span id="brandsub"></span>
+    </a>
+    <span class="saved" id="saved" aria-live="polite"></span>
+    <button class="lk" id="bExp" title="Salva um arquivo com tudo o que já foi preenchido, para continuar em outro computador ou passar a um colega">Salvar rascunho em arquivo</button>
+    <label class="lk" title="Carrega um rascunho salvo em arquivo">Abrir rascunho<input type="file" id="bImp" accept=".json" class="sr"></label>
+    <a class="lk" href="lei-do-bem.html">Voltar ao site</a>
+  </div>
+  <div class="rail" id="rail"></div>
+</header>
+<div class="shell">
+  <nav class="side" id="nav" aria-label="Etapas do formulário"></nav>
+  <main id="main"></main>
+</div>
+<div id="print"></div>
+
+<script>
+
+/* ============ CONFIGURAÇÃO ============ */
+const CFG = {
+  anoBase: 2026,                 // ano em que o P&D foi executado
+  googleUrl: 'https://script.google.com/macros/s/AKfycbwVCzOM_2FxkLpE_9uZZdaUR8qW6hj_LVH_aAKsC92zTjkhTIT0soI6Zr4kV3PtJWwW/exec',
+  emailIBLT: 'advogadolucasmorais@gmail.com',
+  maxMB: 10                      // mesmo limite de anexo do sistema do MCTI
+};
+/* ====================================== */
+const AB = CFG.anoBase, Y = AB + 1, KEY = 'iblt-ldb-' + AB;
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, a, ...kids) {
+  const e = document.createElement(tag);
+  if (a) for (const k in a) { const v = a[k]; if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v === true ? '' : v); }
+  for (const c of kids.flat(3)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
+  return e;
+}
+const uid = () => Math.random().toString(36).slice(2, 10);
+const money = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pm = s => { const d = String(s || '').replace(/\D/g, ''); return d ? parseInt(d, 10) / 100 : 0; };
+const sum = (arr, k) => (arr || []).reduce((t, o) => t + pm(o[k]), 0);
+const dBR = d => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+const D = s => new Date(s + 'T00:00:00');
+
+/* ============ CALENDÁRIO ============ */
+const PH = [
+  { nome: 'Diagnóstico e controles', ini: `${AB}-12-01`, fim: `${AB}-12-31`, curto: 'Diagnóstico',
+    oque: `Confirmamos se a empresa pode usar o benefício e organizamos a contabilidade de ${AB} antes do fechamento do ano.`,
+    voce: 'Preenche a etapa Empresa, envia as certidões e lista os projetos (só os títulos já ajudam).',
+    iblt: 'Analisa a elegibilidade, define com o contador as contas e centros de custo por projeto e monta o controle de horas.' },
+  { nome: 'Fechamento dos dispêndios', ini: `${Y}-01-01`, fim: `${Y}-03-31`, curto: 'Dispêndios',
+    oque: `Levantamos quanto cada projeto custou em ${AB}: pessoas, terceiros, materiais e equipamentos.`,
+    voce: 'Preenche equipe, terceiros, materiais e equipamentos de cada projeto e anexa contratos e notas.',
+    iblt: 'Concilia os valores com a contabilidade e calcula a estimativa do benefício.' },
+  { nome: 'Redação técnica dos projetos', ini: `${Y}-04-01`, fim: `${Y}-06-30`, curto: 'Redação',
+    oque: 'Escrevemos a parte técnica: o que há de novo, qual barreira foi enfrentada e com que método.',
+    voce: 'A equipe técnica preenche os campos de texto de cada projeto e participa das entrevistas.',
+    iblt: 'Entrevista a equipe, revisa e ajusta os textos aos limites e critérios do MCTI.' },
+  { nome: 'Revisão e envio do FORMP&D', ini: `${Y}-07-01`, fim: `${Y}-08-31`, curto: 'Envio',
+    oque: 'Conferimos tudo, a contabilidade lança o benefício na ECF e o FORMP&D é transmitido ao MCTI.',
+    voce: 'Valida a versão final e o representante legal libera o acesso ao sistema do MCTI.',
+    iblt: 'Faz a revisão cruzada (técnica, contábil e fiscal), transcreve os dados no FORMP&D e transmite.' },
+  { nome: 'Análise do MCTI', ini: `${Y}-09-01`, fim: `${Y + 2}-12-31`, curto: 'Análise do MCTI',
+    oque: 'O MCTI analisa os projetos e emite parecer. Pode pedir esclarecimentos.',
+    voce: 'Guarda toda a documentação por pelo menos 5 anos e responde ao que for solicitado.',
+    iblt: 'Acompanha o parecer e prepara contestação (30 dias) e recurso (10 dias), se necessário.' }
+];
+const META = D(`${Y}-07-31`), PRAZO = D(`${Y}-08-31`);
+function phaseNow() { const t = new Date(); let i = PH.findIndex(p => t <= new Date(p.fim + 'T23:59:59')); if (i < 0) i = PH.length - 1; if (t < D(PH[0].ini)) i = -1; return i; }
+function renderRail() {
+  const t = new Date(), i = phaseNow(), dias = Math.ceil((META - t) / 864e5);
+  const a = D(PH[0].ini), b = PRAZO, w = PH.slice(0, 4).map(p => (new Date(p.fim + 'T23:59:59') - D(p.ini)) / 864e5);
+  const cols = w.map(x => x + 'fr').join(' ') + ' 60fr';
+  const pos = Math.max(0, Math.min(1, (t - a) / (b - a))) * (w.reduce((x, y) => x + y, 0) / (w.reduce((x, y) => x + y, 0) + 60)) * 100;
+  const fase = i < 0 ? 'o trabalho ainda não começou' : `fase ${i + 1} de ${PH.length}, ${PH[i].nome.toLowerCase()}`;
+  const falta = dias > 0 ? `Faltam ${dias} dias para a meta de envio (31/07/${Y}).` : (t <= PRAZO ? `A meta interna passou. O prazo de referência do MCTI é 31/08/${Y}.` : 'O prazo de envio deste ano-base já passou.');
+  $('#rail').replaceChildren(
+    h('div', { class: 'railtx' }, h('strong', null, `Hoje, ${dBR(t)}: ${fase}. `), falta),
+    h('div', { class: 'railbar', style: `grid-template-columns:${cols}` }, PH.map((p, k) => h('i', { class: k < i ? 'done' : k === i ? 'now' : '' })), (i >= 0 && i < 4) && h('u', { style: `left:${pos}%` })),
+    h('div', { class: 'raillab', style: `grid-template-columns:${cols}` }, PH.map((p, k) => h('span', { class: k === i ? 'now' : '' }, p.curto)))
+  );
+  $('#brandsub').textContent = `Coleta de dados Lei do Bem, ano-base ${AB}`;
+}
+
+/* ============ OPÇÕES (conforme FORMP&D 2026, Guia do Usuário v1.1) ============ */
+const SN = [['nao', 'Não'], ['sim', 'Sim']];
+const SIT = [['contratado', 'Contratado'], ['execucao', 'Em execução'], ['terminado', 'Terminado']];
+const TIT = [['doutor', 'Doutor'], ['mestre', 'Mestre'], ['pos', 'Pós-graduado'], ['graduado', 'Graduado'], ['tecnologo', 'Tecnólogo'], ['tecnico', 'Técnico de nível médio'], ['apoio', 'Apoio técnico']];
+const SERV = [
+  ['sat', 'Serviço de apoio técnico', 'Indispensável à implantação e à manutenção de instalações ou equipamentos usados só em P&D, ou à capacitação da equipe dedicada.'],
+  ['tib', 'Tecnologia industrial básica', 'Aferição e calibração, instrumentos de medida, certificação de conformidade e ensaios, normalização, documentação técnica e patenteamento.'],
+  ['desp', 'Despesas operacionais', 'Demais despesas operacionais diretamente ligadas à execução do projeto.']];
+const ESC = {
+  trl: ['TRL', ['Princípios básicos observados e reportados', 'Formulação de conceitos tecnológicos ou de aplicação', 'Prova de conceito analítica ou experimental', 'Validação funcional em laboratório', 'Validação das funções críticas em ambiente relevante', 'Demonstração das funções críticas em ambiente relevante (protótipo)', 'Demonstração em ambiente operacional', 'Sistema completo qualificado e finalizado', 'Sistema operando e comprovado']],
+  mrl: ['MRL', ['Factível de ser produzido', 'Conceito de manufatura definido', 'Processo de manufatura desenvolvido (prova de conceito)', 'Capacidade de produzir em laboratório', 'Protótipo do componente em ambiente relevante de produção', 'Produto ou subconjuntos em ambiente relevante de produção', 'Produção em ambiente representativo (comissionamento inativo)', 'Produção implementada (comissionamento ativo)', 'Produção estabelecida']],
+  strl: ['STRL', ['Conceituação básica e formulação matemática', 'Algoritmos ou funções básicas prototipados', 'Algoritmos testados em laboratório (protótipo)', 'Componentes básicos integrados (primeira versão)', 'Componentes integrados em versão realística (versão alfa)', 'Protótipo completo testado em ambiente simulado (versão beta)', 'Verificação e validação concluídas (lançamento do produto)', 'Fim do desenvolvimento, versão de produção', 'Software em uso']],
+  farma: ['TRL', ['Descoberta de novas moléculas e avaliação de alvos', 'Hipóteses, protocolos e alvos terapêuticos identificados', 'Prova inicial de conceito in vitro e in vivo', 'Validação de candidatas em modelos de laboratório', 'Estudos pré-clínicos', 'Estudos clínicos Fase 1', 'Conclusão da Fase 2 e registro da Fase 3', 'Conclusão da Fase 3 e registro na autoridade sanitária', 'Vigilância pós-comercialização']]
+};
+const niveis = o => { const e = ESC[o.escala] || ESC.trl; return e[1].map((t, i) => [String(i + 1), `${e[0]} ${i + 1}: ${t}`]); };
+const AREAS = ['Aeroespacial, Naval ou Nuclear', 'Agricultura e Pecuária', 'Água, Saneamento, Efluentes, Resíduos e Gestão Ambiental', 'Alimentos e Bebidas', 'Artes, Cultura e Recreação', 'Automação de processos logísticos e de produção', 'Automação e Tecnologia para Mineração e Metalurgia', 'Agricultura de precisão', 'Agricultura regenerativa e sustentável', 'Armazenamento de energia (baterias e sistemas de armazenamento)', 'Automação agrícola e máquinas inteligentes', 'Automação de processos de segurança', 'Automação de processos industriais'];
+const ODS = ['Erradicação da pobreza', 'Fome zero e agricultura sustentável', 'Saúde e bem-estar', 'Educação de qualidade', 'Igualdade de gênero', 'Água potável e saneamento', 'Energia limpa e acessível', 'Trabalho decente e crescimento econômico', 'Indústria, inovação e infraestrutura', 'Redução das desigualdades', 'Cidades e comunidades sustentáveis', 'Consumo e produção responsáveis', 'Ação contra a mudança global do clima', 'Vida na água', 'Vida terrestre', 'Paz, justiça e instituições eficazes', 'Parcerias e meios de implementação'].map((t, i) => [String(i + 1), `${i + 1}. ${t}`]);
+const FONTES = ['FINEP', 'BNDES', 'EMBRAPII', 'CNPq', 'Fundação estadual de amparo à pesquisa', 'SEBRAE', 'Fundo de investimento', 'Financiamento internacional', 'Outro incentivo fiscal ou regulatório', 'Outra(s)'].map(a => [a, a]);
+const DIREITOS = ['Cultivar (art. 19, § 3º)', 'Patente de invenção (art. 19, § 3º)', 'Patente de modelo de utilidade (art. 19, § 3º)', 'Marca', 'Desenho industrial', 'Programa de computador (software)', 'Topografia de circuito integrado', 'Registro de contratos e atos de transferência de tecnologia', 'Outros'].map(a => [a, a]);
+const MESES = Array.from({ length: 12 }, (_, i) => [String(i + 1), String(i + 1)]);
+const ANEXO_TERC = 'O sistema do MCTI pede um PDF de até 10 MB por seção. Reúna: contrato com escopo, data de assinatura e vigência, plano de trabalho técnico, registros de pagamento, correspondência entre valores pagos e serviços, relatórios e evidências de execução e comprovação do impacto no projeto.';
+const tem = k => o => (o[k] || []).length > 0;
+
+/* ============ CAMPOS ============ */
+const B_EMP = [
+  { title: 'Quem está preenchendo', intro: 'Dados de contato para o IBLT. Não fazem parte do FORMP&D.', fields: [
+    { k: 'razao', t: 'text', l: 'Razão social', req: 1, w: 3 },
+    { k: 'cnpj', t: 'cnpj', l: 'CNPJ', req: 1, w: 1 },
+    { k: 'cnae', t: 'text', l: 'CNAE principal', w: 2, h: 'Código e descrição da atividade principal, como aparece no cartão CNPJ.' },
+    { k: 'contato', t: 'text', l: 'Responsável pelo preenchimento', req: 1, w: 2 },
+    { k: 'email', t: 'email', l: 'E-mail', req: 1, w: 2 },
+    { k: 'fone', t: 'text', l: 'Telefone ou WhatsApp', w: 2 },
+    { k: 'replegal', t: 'text', l: 'Representante legal da empresa na Receita Federal', w: 3, h: 'O primeiro acesso ao FORMP&D precisa ser feito pelo representante legal, com a conta gov.br. Depois ele pode indicar até 6 representantes, entre eles o IBLT, para preencher e enviar.' },
+    { k: 'replegalcpf', t: 'cpf', l: 'CPF do representante legal', w: 1 }
+  ]},
+  { title: 'Condições para usar o benefício', intro: 'Estas perguntas não fazem parte do FORMP&D. Servem para o IBLT confirmar que a empresa pode usar a Lei do Bem neste ano-base.', fields: [
+    { k: 'lucroReal', t: 'radio', opts: SN, l: `A empresa foi tributada pelo Lucro Real em ${AB}?`, req: 1, h: 'Empresas do Simples Nacional e do Lucro Presumido não podem usar a Lei do Bem.' },
+    { k: 'lucroReal_al', t: 'note', show: o => o.lucroReal === 'nao', cls: 'alert', text: 'Sem Lucro Real não há benefício neste ano-base. Fale com o IBLT antes de continuar.' },
+    { k: 'cnd', t: 'radio', opts: [['sim', 'Sim, nos dois semestres'], ['parte', 'Só em parte do ano'], ['nao', 'Não'], ['ns', 'Não sei']], l: `A empresa teve certidão de regularidade fiscal válida durante ${AB}?`, req: 1, h: 'Certidão negativa (ou positiva com efeitos de negativa) federal. O guia do MCTI também menciona as certidões estadual e municipal. Você pode anexá-las na etapa Documentos.' },
+    { k: 'contas', t: 'radio', opts: [['sim', 'Sim'], ['parte', 'Em parte'], ['nao', 'Não'], ['ns', 'Não sei']], l: 'Os gastos de P&D estão separados na contabilidade, por projeto ou centro de custo?', req: 1, h: 'Não é preciso conta bancária separada. O que a lei exige são contas contábeis ou centros de custo específicos para os gastos de P&D.' },
+    { k: 'horas', t: 'radio', opts: [['sim', 'Sim'], ['parte', 'Em parte'], ['nao', 'Não']], l: 'Existe controle das horas que cada pessoa dedicou a cada projeto?', req: 1, h: 'Planilha de horas, apontamento no ERP, ferramenta de gestão de tarefas. Se não houver, o IBLT ajuda a reconstruir com evidências.' }
+  ]},
+  { title: 'Identificação e características da empresa', intro: 'Primeira seção do FORMP&D. Precisa estar preenchida e salva para o sistema liberar as demais.', fields: [
+    { k: 'tipo', t: 'radio', l: 'Qual é o tipo de empresa?', req: 1, opts: [['privado', 'Privado'], ['publico', 'Público'], ['misto', 'Misto']], h: 'Indique a categoria da empresa que está submetendo os projetos ao MCTI.' },
+    { k: 'situacao', t: 'radio', col: 1, l: 'Qual é a situação da empresa?', req: 1, opts: [['operacao', 'Em operação', 'Funcionamento normal, sem alterações societárias relevantes.'], ['fusao', 'Fusão ou cisão total', 'Resultou da fusão com outra ou foi completamente cindida, deixando de existir na forma original.'], ['incorp', 'Incorporação de/por outra empresa', 'Foi incorporada por outra ou incorporou outra, assumindo ativos e operações.'], ['cisao', 'Cisão parcial', 'Parte do patrimônio foi transferida para outra, mas a empresa original continua existindo.'], ['cnpj', 'Alteração de CNPJ por motivos distintos dos anteriores', 'Reorganização administrativa ou exigências regulatórias.']] },
+    { k: 'informatica', t: 'radio', opts: SN, l: 'Nos termos do art. 26 da Lei 11.196/05, a empresa se beneficia dos incentivos da Lei nº 8.248/1991 (informática e automação)?', req: 1, h: 'É a Lei de Informática. A Instrução Normativa RFB nº 1.187/2011, no Capítulo V, trata dos gastos de inovação de empresas de informática e automação. Confirme com a área contábil ou fiscal.' },
+    { k: 'capital', t: 'radio', col: 1, l: 'Qual é a origem do capital controlador da empresa?', req: 1, opts: [['nacional', 'Nacional'], ['estrangeiro', 'Estrangeiro'], ['misto_nac', 'Misto (predominantemente nacional)'], ['misto_est', 'Misto (predominantemente estrangeiro)']], h: 'Considere a nacionalidade dos acionistas majoritários ou de quem exerce o controle efetivo. Se o controle é compartilhado entre investidores de nacionalidades diferentes, escolha Misto e a predominância. Confira no contrato social.' },
+    { k: 'grupo', t: 'radio', col: 1, l: 'Qual é a relação da empresa com o grupo?', req: 1, opts: [['controladora', 'Controladora', 'Exerce controle sobre outra(s) empresa(s) do grupo econômico.'], ['controlada', 'Controlada', 'É controlada por outra empresa do grupo, com participação majoritária e poder de decisão.'], ['coligada', 'Coligada', 'Tem participação relevante em outra empresa do grupo, sem controle efetivo.'], ['independente', 'Independente', 'Não faz parte de grupo econômico.']] },
+    { k: 'recBruta', t: 'money', l: 'Receita operacional bruta anual no ano-base (R$)', req: 1, w: 2, h: 'Valor da venda de produtos ou da prestação de serviços contabilizado no período.' },
+    { k: 'recLiq', t: 'money', l: 'Receita líquida no ano-base (R$)', req: 1, w: 2, h: 'Total de vendas e serviços do período, já descontados impostos, devoluções e descontos concedidos.' },
+    { k: 'func', t: 'int', l: 'Total de funcionários com vínculo empregatício', req: 1, w: 2, h: 'Todos os colaboradores com contrato registrado. Não conte estagiários nem prestadores de serviço. Use a RAIS ou o eSocial como referência.' },
+    { k: 'prejuizo', t: 'radio', opts: SN, l: 'A empresa fechou o ano-base com prejuízo fiscal?', req: 1, h: 'Confira com a escrituração contábil e fiscal. A exclusão adicional da Lei do Bem só pode ser usada até o limite do lucro do ano. Se a resposta for Sim, o sistema abre mais duas perguntas.' },
+    { k: 'apuracao', t: 'radio', show: o => o.prejuizo === 'sim', opts: [['anual', 'Lucro real anual'], ['trimestral', 'Lucro real trimestral']], l: 'Qual é a forma de apuração do IRPJ e da CSLL?', req: 1, h: 'No Lucro Real trimestral, cada trimestre é apurado em separado. A empresa pode ter tido lucro em um trimestre e usado o benefício nele, mesmo fechando o ano com prejuízo.' },
+    { k: 'prejMotivo', t: 'area', max: 1000, show: o => o.prejuizo === 'sim', l: 'Se usufruiu dos incentivos fiscais, explique o motivo', req: 1 },
+    { k: 'estrutura', t: 'area', max: 1000, l: 'Estrutura organizacional de P&D', req: 1, h: 'O MCTI quer saber se a empresa tem capacidade de fazer P&D de forma estruturada, contínua e qualificada.', how: ['Existe área, centro, núcleo ou departamento formalmente dedicado a P&D?', 'Onde a estrutura está instalada (sede, centros de pesquisa, filiais, unidades específicas)?', 'Principais atividades: pesquisa básica, pesquisa aplicada, desenvolvimento experimental, prototipagem, testes, validação.', 'Como a estrutura funciona e como contribui para os projetos de inovação.', 'Investimentos de apoio: laboratórios, softwares técnicos, bancos de dados, bibliotecas técnicas.', 'Processos internos: metodologias ágeis, comitês de inovação, indicadores, governança de projetos.'] }
+  ]}
+];
+
+const terceiro = (extra) => [
+  { k: 'sit', t: 'radio', opts: SIT, l: 'Situação', req: 1 },
+  ...extra,
+  { k: 'valor', t: 'money', l: 'Valor no ano-base (R$)', req: 1, w: 2 },
+  { k: 'desc', t: 'area', max: 1000, l: 'Caracterizar o serviço realizado', req: 1, h: 'Descreva de forma objetiva e específica as atividades realizadas no projeto, a contribuição técnica do serviço e os resultados esperados ou obtidos. Evite informações genéricas.' }
+];
+const anexoSec = (k, lista, obrig) => ({ k, t: 'file', show: tem(lista), l: 'Anexo comprobatório desta seção', req: obrig ? 1 : 0, h: ANEXO_TERC });
+
+const P_TABS = [
+  { id: 'id', nome: 'Identificação', quem: 'Líder técnico do projeto', blocks: [{ title: 'Atividade de PD&I', intro: 'Subseção Programa/Atividades de PD&I. No sistema do MCTI ela precisa ser salva antes das demais subseções do projeto.', fields: [
+    { k: 'titulo', t: 'text', max: 150, l: 'Título do projeto de PD&I', req: 1, h: 'Nome claro e representativo das atividades. Exemplos do MCTI: "Desenvolvimento de Plataforma de Inteligência Artificial para Diagnóstico Precoce de Doenças Respiratórias"; "Criação de Middleware Seguro para Integração de Dispositivos IoT em Ambientes Industriais".' },
+    { k: 'descricao', t: 'area', max: 3000, big: 1, crit: 1, l: 'Descrição do projeto', req: 1, h: 'É um dos campos mais lidos pelo avaliador. Não descreva um plano de melhorias: mostre por que é P&D.', how: ['Classificação da pesquisa: pesquisa básica dirigida, pesquisa aplicada ou desenvolvimento experimental.', 'Etapas do projeto: as etapas estratégicas.', 'Elementos tecnologicamente inovadores: avanços que diferenciam o projeto em relação ao estado da arte.', 'Caracterização como P&D: a incerteza tecnológica, os novos conhecimentos ou as soluções inovadoras.', 'Marcos críticos: principais desafios e obstáculos ao desenvolvimento.'] },
+    { k: 'categoria', t: 'radio', col: 1, l: 'Categoria predominante no projeto, considerando as atividades desenvolvidas no ano-base', req: 1, opts: [['pbd', 'Pesquisa básica dirigida', 'Trabalhos para compreender novos fenômenos, gerando conhecimento voltado a produtos, processos ou sistemas inovadores.'], ['pa', 'Pesquisa aplicada', 'Trabalhos para adquirir novos conhecimentos, visando desenvolver ou aprimorar produtos, processos e sistemas.'], ['de', 'Desenvolvimento experimental', 'Atividades sistemáticas, a partir de conhecimento existente, para comprovar a viabilidade técnica ou funcional de algo novo ou aprimorar de forma significativa o que já existe.']], h: 'Classificação do Decreto nº 5.798/2006, art. 2º.' },
+    { k: 'escala', t: 'radio', col: 1, l: 'Qual escala de maturidade se aplica ao projeto?', req: 1, opts: [['trl', 'TRL', 'Produtos em geral.'], ['mrl', 'MRL', 'Processos produtivos (capacidade de produzir).'], ['strl', 'STRL', 'Desenvolvimento de software.'], ['farma', 'TRL de fármacos e biofármacos', 'Tecnologias farmacêuticas e de biotecnologia.']], h: 'No sistema do MCTI cada nível traz a descrição das quatro escalas lado a lado. Aqui você escolhe a escala do seu projeto para ver só as descrições que interessam.' },
+    { k: 'trlIni', t: 'select', opts: niveis, l: 'Nível de maturidade inicial', w: 2, h: 'Onde o projeto estava no início do ano-base. Se não houve mudança de estágio ao longo do ano, informe só o nível final.' },
+    { k: 'trlFim', t: 'select', opts: niveis, l: 'Nível de maturidade final', req: 1, w: 2, h: 'Onde o projeto estava no fim do ano-base. O sistema não aceita nível final menor que o inicial.', check: o => o.trlIni && o.trlFim && +o.trlFim < +o.trlIni ? 'O nível final não pode ser menor que o inicial.' : (o.trlIni && o.trlFim && +o.trlFim - +o.trlIni >= 3 ? 'Salto de 3 ou mais níveis: explique bem na justificativa.' : '') },
+    { k: 'trlJust', t: 'area', max: 1000, l: 'Justifique o(s) nível(is) de maturidade tecnológica indicado(s)', req: 1, how: ['Avanços alcançados no ano-base.', 'Evidências técnicas: experimentos realizados, validações obtidas, testes executados.', 'Riscos e incertezas do desenvolvimento e como foram (ou estão sendo) mitigados.', 'Referências a resultados, relatórios ou protótipos que mostrem a evolução.'] },
+    { k: 'trlAnexo', t: 'file', l: 'Anexo para justificação dos níveis de maturidade', h: 'Opcional. PDF com o detalhamento da explicação.' },
+    { k: 'area', t: 'sug', sug: AREAS, l: 'Área (predominante) do projeto de PD&I', req: 1, h: 'Define o perfil do avaliador que vai ler o projeto. O sistema do MCTI tem uma lista própria de áreas, com busca, e uma segunda lista em "Outros". As sugestões ao digitar são algumas dessas opções. Escreva a área do projeto e o IBLT seleciona a opção correspondente na transmissão.' },
+    { k: 'kw', t: 'kw', l: 'Palavras-chave', req: 1, h: 'Até 5, com no máximo 50 caracteres cada. Evite termos genéricos. Prefira palavras que expressem os diferenciais tecnológicos, os setores de aplicação ou as metodologias.' },
+    { k: 'natureza', t: 'radio', col: 1, l: 'Natureza predominante do desenvolvimento', req: 1, opts: [['bens', 'Produto: bens', 'Desenvolve ou melhora de forma significativa um bem, diferente dos anteriores e introduzido no mercado.'], ['servicos', 'Produto: serviços', 'Melhoria significativa na forma como o serviço é prestado, tornando-o mais eficiente, acessível ou conveniente.'], ['processos', 'Processos empresariais', 'Processo novo ou aprimorado para uma ou mais funções da empresa, diferente dos anteriores e já implementado.']], h: 'Se o projeto envolve mais de um tipo, escolha o que representa o foco principal.' }
+  ]}]},
+  { id: 'tec', nome: 'Conteúdo técnico', quem: 'Equipe técnica, com apoio do IBLT', blocks: [
+    { title: 'Os três pilares', intro: 'Continuação da subseção Programa/Atividades de PD&I. O MCTI procura três coisas em todo projeto: novidade tecnológica, barreira técnica e método. Escreva com dados e comparações, sem linguagem comercial.', fields: [
+      { k: 'novo', t: 'area', max: 1500, big: 1, crit: 1, l: 'Elemento tecnologicamente novo ou inovador do projeto', req: 1, h: 'A novidade pode ser para a própria empresa, desde que exista conteúdo técnico e barreira real. Use linguagem técnica e clara, inclua dados quantitativos e dê nome ao que foi desenvolvido.', how: ['Descreva a tecnologia desenvolvida: funcionalidades e características que a diferenciam e onde será aplicada.', 'Evidencie as novidades: por que é nova em relação ao estado da arte e que avanços busca.', 'Compare com as soluções existentes: o que há no mercado ou na literatura, suas limitações e como o projeto as superou.', 'Justifique o desenvolvimento: motivos, benefícios esperados e a barreira que se pretendia superar.', 'Destaque a não obviedade: por que a solução não é óbvia.'] },
+      { k: 'barreira', t: 'area', max: 1500, big: 1, l: 'Descrição da barreira ou desafio tecnológico superável', req: 1, h: 'Barreira tecnológica exige investigação e experimentos. Problema resolvido com prática já dominada pela equipe é rotina e não conta. Seja específico.', how: ['Identifique o problema tecnológico e seus impactos (atrasos, custos adicionais, limitações técnicas).', 'Indique o status: já superada (com que resultados) ou ainda em desenvolvimento (hipóteses em teste, etapas futuras, cronograma e recursos necessários).', 'Destaque a relevância: por que superá-la é importante para o projeto.', 'Inclua dados e evidências: métricas de desempenho, resultados de testes, comparações.'] },
+      { k: 'metodo', t: 'area', max: 1500, big: 1, l: 'Descrição da metodologia e métodos utilizados no desenvolvimento do projeto', req: 1, h: 'Scrum, PMBOK e outras metodologias de gestão não contam como método de P&D. Descreva hipóteses, experimentos e validações.', how: ['Atividades realizadas: estudos bibliográficos, experimentos, testes em bancada, protótipos.', 'Métodos e técnicas: análises estatísticas, modelagem computacional, ensaios físicos, e como garantem a confiabilidade dos resultados.', 'Desenvolvimento experimental: da concepção à validação, com recursos e equipamentos usados.', 'Competências exigidas: qualificação da equipe e colaboração com instituições de pesquisa.', 'Como a barreira foi superada e que resultados representam melhoria.', 'Dados e evidências. Se o projeto está em andamento, as etapas futuras e os métodos previstos.'] }
+    ]},
+    { title: 'Continuidade', fields: [
+      { k: 'continuo', t: 'radio', opts: SN, l: 'O projeto é contínuo (executado por um período superior a um ano)?', req: 1, h: 'Projeto plurianual tem planejamento de longo prazo com etapas definidas, registro contínuo das atividades e fluxo de caixa próprio. A cada ano o relato precisa mostrar a evolução, sem repetir o texto anterior.' },
+      { k: 'inicio', t: 'date', show: o => o.continuo === 'sim', l: 'Data de início da atividade', req: 1, w: 2 },
+      { k: 'fimPrev', t: 'date', show: o => o.continuo === 'sim', l: 'Previsão de término', req: 1, w: 2 },
+      { k: 'idUnico', t: 'text', show: o => o.continuo === 'sim', l: 'Código do projeto em recibo anterior', w: 2, h: 'Não é campo do FORMP&D. Desde 2026 o sistema gera um código único para cada projeto, impresso no recibo de entrega. Se o projeto já foi declarado, informe o código para o IBLT manter o vínculo.' },
+      { k: 'ativAno', t: 'area', max: 3000, big: 1, show: o => o.continuo === 'sim', l: 'Atividades de PD&I desenvolvidas no ano-base (para projetos plurianuais)', req: 1, how: ['Principais ações executadas, avanços obtidos, desafios enfrentados e alterações no planejamento original.', 'Se o projeto começou em anos anteriores, a continuidade das etapas e o progresso no ano-base.', 'Justificativa de mudanças significativas no escopo ou nos desafios.'] },
+      { k: 'detalhes', t: 'area', max: 2000, l: 'Detalhamentos adicionais sobre as informações fornecidas (se necessários)', h: 'Esclarecimentos técnicos, justificativas de escolhas metodológicas, alterações de escopo. Não repita o que já foi dito.' }
+    ]},
+    { title: 'Resultados', fields: [
+      { k: 'resEco', t: 'area', max: 2000, l: 'Resultado econômico do projeto', req: 1, h: 'Objetivo principal do projeto e resultados econômicos esperados ou alcançados: impacto na competitividade no mercado nacional e internacional, aumento de receita, tempo de retorno, redução de custos, previsão de retorno nos primeiros cinco anos, novos mercados. Inclua métricas ou projeções.' },
+      { k: 'resInov', t: 'area', max: 2000, l: 'Resultado de inovação', req: 1, h: 'A resposta deve ser específica e inequívoca.', how: ['O produto, tecnologia ou processo desenvolvido e os avanços tecnológicos alcançados.', 'Como a inovação melhora a empresa: competitividade, diferenciação, eficiência, novos negócios.', 'Impactos setoriais: mudanças no mercado, novas demandas, efeitos sobre concorrentes e fornecedores.', 'Impactos sociais: empregos, inclusão, qualidade de vida.', 'Impactos ambientais: redução de emissões, economia de recursos, eficiência energética.'] }
+    ]},
+    { title: 'Campos opcionais', fields: [
+      { k: 'ods', t: 'checks', col: 1, opts: ODS, l: 'Objetivos de Desenvolvimento Sustentável (ODS) contemplados no projeto', h: 'Selecione um ou mais dos 17 ODS da ONU alinhados ao projeto.' },
+      { k: 'odsJust', t: 'area', max: 1000, show: tem('ods'), l: 'Justificativa (ODS)', h: 'Como o projeto contribui para cada ODS selecionado, de forma objetiva e ligada às metas do projeto.' },
+      { k: 'politicas', t: 'radio', opts: SN, l: 'Os projetos de PD&I da empresa se alinham com as políticas públicas nacionais?' },
+      { k: 'politicasDesc', t: 'area', max: 1000, show: o => o.politicas === 'sim', l: 'Alinhamento do projeto com políticas, programas e estratégias governamentais', h: 'Quais políticas públicas têm relação com o projeto e como ele contribuiu para os objetivos delas. Cite programas, estratégias setoriais ou marcos regulatórios.' },
+      { k: 'anexosTec', t: 'file', l: 'Anexo complementar para comprovação da atividade de PD&I', h: 'PDF técnico de até 10 MB: relatórios das atividades, artigos ou patentes, evidências de testes e validações, fotos e esquemas de protótipos, pareceres de especialistas, certificações. Não inclua material institucional genérico.' }
+    ]}
+  ]},
+  { id: 'coop', nome: 'Cooperação e rateio', quem: 'Líder do projeto e jurídico', blocks: [
+    { title: 'Projeto desenvolvido em cooperação', fields: [
+      { k: 'coop', t: 'radio', opts: SN, l: 'O projeto foi desenvolvido em cooperação com uma ou mais empresas?', req: 1, h: 'Parceria entre empresas. No formulário a empresa declara só os gastos da sua parte no projeto.' },
+      { k: 'coopEmp', t: 'list', show: o => o.coop === 'sim', min: 1, l: 'Empresas cooperadoras', add: 'Adicionar empresa', ti: o => o.razao, fields: [
+        { k: 'cnpj', t: 'cnpj', l: 'CNPJ', req: 1, w: 1 }, { k: 'razao', t: 'text', l: 'Razão social', req: 1, w: 3 },
+        { k: 'desc', t: 'area', max: 1000, l: 'Descrição', req: 1, h: 'Atividades realizadas pela parceira no ano-base e o papel dela no desenvolvimento do projeto.' }] },
+      { k: 'coopAnexo', t: 'file', show: o => o.coop === 'sim' && (o.coopEmp || []).length > 0, l: 'Anexo comprobatório da cooperação', req: 1, h: 'PDF com: contrato, convênio, termo de cooperação ou memorando de entendimento; relatórios técnicos e plano de trabalho conjunto; registros de reuniões, atas ou e-mails; notas fiscais, faturas ou registro de investimento conjunto; resultados conjuntos (protótipos, testes, publicações, patentes).' }
+    ]},
+    { title: 'Projeto com custos compartilhados', fields: [
+      { k: 'rateio', t: 'radio', opts: SN, l: 'Projeto desenvolvido com compartilhamento de custos entre empresas de um mesmo grupo econômico?', req: 1, h: 'A empresa precisa garantir a proporcionalidade e a elegibilidade dos gastos rateados.' },
+      { k: 'rateioEmp', t: 'list', show: o => o.rateio === 'sim', min: 1, l: 'Empresas que compartilharam custos', add: 'Adicionar empresa', ti: o => o.razao, fields: [
+        { k: 'cnpj', t: 'cnpj', l: 'CNPJ', req: 1, w: 1 }, { k: 'razao', t: 'text', l: 'Razão social', req: 1, w: 3 }] },
+      { k: 'rateioDesc', t: 'area', max: 1000, show: o => o.rateio === 'sim', l: 'Descrição do rateio', req: 1, how: ['A estrutura de rateio: como os custos são distribuídos entre as empresas.', 'O papel de cada CNPJ: atividades de P&D e contribuição de cada empresa.', 'Como os critérios foram estabelecidos e como evitam duplicidade de incentivos.', 'Por que o modelo foi adotado: eficiência, sinergia, otimização de recursos.', 'Pareceres jurídicos ou auditorias independentes que asseguram a conformidade.'] },
+      { k: 'rateioAnexo', t: 'file', show: o => o.rateio === 'sim', l: 'Termo de convênio de rateio de custos comuns', req: 1, h: 'PDF do termo firmado entre as partes: identificação das partes e dos representantes legais, objetivo de ratear custos comuns do projeto, custos compartilhados e os critérios de divisão, obrigações de cada parte.' }
+    ]}
+  ]},
+  { id: 'terc', nome: 'Terceiros', quem: 'Líder do projeto e compras', blocks: [
+    { title: 'Universidade ou instituição de pesquisa', intro: 'Contratação prevista no art. 17, § 2º, da Lei 11.196/2005.', fields: [
+      { k: 'univ', t: 'list', l: 'Instituições contratadas', add: 'Adicionar instituição', ti: o => o.razao, val: 'valor', fields: [
+        { k: 'tipo', t: 'radio', opts: [['univ', 'Universidade'], ['inst', 'Instituição de pesquisa']], l: 'Tipo de instituição', req: 1 },
+        { k: 'embrapii', t: 'radio', opts: SN, l: 'A universidade ou instituição de pesquisa contratada é uma unidade credenciada Embrapii?', req: 1, h: 'Unidades Embrapii são ICTs habilitadas a desenvolver projetos de inovação com a indústria. Projetos com elas têm análise mais rápida no MCTI. Se a resposta for Sim, o sistema pede o código do projeto, o valor total do contrato e o contrato em anexo.' },
+        ...terceiro([
+          { k: 'cnpj', t: 'cnpj', l: 'CNPJ', req: 1, w: 1 }, { k: 'razao', t: 'text', l: 'Razão social', req: 1, w: 3 },
+          { k: 'centro', t: 'text', max: 150, l: 'Centro, departamento ou grupo de pesquisa da instituição contratada', req: 1 }]),
+        { k: 'embCod', t: 'text', show: o => o.embrapii === 'sim', l: 'Código do projeto Embrapii', req: 1, w: 2 },
+        { k: 'embValor', t: 'money', show: o => o.embrapii === 'sim', l: 'Valor total do contrato (R$)', req: 1, w: 2 },
+        { k: 'embAnexo', t: 'file', show: o => o.embrapii === 'sim', l: 'Anexo com o contrato do projeto Embrapii', req: 1 }] },
+      anexoSec('univAnexo', 'univ', 1)
+    ]},
+    { title: 'Inventor independente', intro: 'Contratado ou com valores transferidos (art. 17, § 2º).', fields: [
+      { k: 'inv', t: 'list', l: 'Inventores independentes', add: 'Adicionar inventor', ti: o => o.nome, val: 'valor', fields: [
+        { k: 'tipo', t: 'radio', opts: [['contratado', 'Inventor independente contratado'], ['transf', 'Inventor independente: valores transferidos']], l: 'Tipo', req: 1 },
+        ...terceiro([{ k: 'cpf', t: 'cpf', l: 'CPF', req: 1, w: 1 }, { k: 'nome', t: 'text', l: 'Nome', req: 1, w: 3 }])] },
+      anexoSec('invAnexo', 'inv', 1)
+    ]},
+    { title: 'Microempresa ou empresa de pequeno porte', crit: 1, intro: 'Valores transferidos para execução de atividades do projeto (art. 18). A contratação precisa ser complementar: terceirizar o P&D inteiro não dá direito ao benefício.', fields: [
+      { k: 'mepp', t: 'list', l: 'Microempresas e empresas de pequeno porte', add: 'Adicionar empresa', ti: o => o.razao, val: 'valor', fields: [
+        { k: 'tipo', t: 'radio', opts: [['me', 'Microempresa'], ['epp', 'Empresa de pequeno porte']], l: 'Tipo de empresa', req: 1 },
+        ...terceiro([{ k: 'cnpj', t: 'cnpj', l: 'CNPJ', req: 1, w: 1 }, { k: 'razao', t: 'text', l: 'Razão social', req: 1, w: 3 }])] },
+      anexoSec('meppAnexo', 'mepp', 1)
+    ]},
+    { title: 'Serviço de apoio técnico, tecnologia industrial básica e despesas operacionais: pessoa física', fields: [
+      { k: 'spf', t: 'list', l: 'Serviços prestados por pessoa física', add: 'Adicionar pessoa física', ti: o => o.nome, val: 'valor', fields: [
+        { k: 'tipo', t: 'radio', col: 1, opts: SERV, l: 'Tipo de serviço', req: 1 },
+        ...terceiro([{ k: 'cpf', t: 'cpf', l: 'CPF', req: 1, w: 1 }, { k: 'nome', t: 'text', l: 'Nome', req: 1, w: 3 }])] },
+      anexoSec('spfAnexo', 'spf', 1)
+    ]},
+    { title: 'Serviço de apoio técnico, tecnologia industrial básica e despesas operacionais: pessoa jurídica', intro: 'Só entram serviços que apoiam diretamente o P&D. Apoio indireto (transporte, armazenamento, limpeza, reparo, manutenção geral, segurança) e trabalho administrativo não contam.', fields: [
+      { k: 'spj', t: 'list', l: 'Serviços prestados por pessoa jurídica', add: 'Adicionar pessoa jurídica', ti: o => o.razao, val: 'valor', fields: [
+        { k: 'tipo', t: 'radio', col: 1, opts: SERV, l: 'Tipo de serviço', req: 1 },
+        ...terceiro([{ k: 'cnpj', t: 'cnpj', l: 'CNPJ', req: 1, w: 1 }, { k: 'razao', t: 'text', l: 'Razão social', req: 1, w: 3 }])] },
+      anexoSec('spjAnexo', 'spj', 1)
+    ]}
+  ]},
+  { id: 'eq', nome: 'Materiais e equipe', quem: 'RH e líder do projeto', blocks: [
+    { title: 'Material de consumo', intro: 'Insumos, reagentes, peças de protótipo e outros itens consumidos no projeto.', fields: [
+      { k: 'mat', t: 'list', l: 'Materiais de consumo', add: 'Adicionar material', ti: o => o.ident, val: 'valor', fields: [
+        { k: 'valor', t: 'money', l: 'Valor (R$)', req: 1, w: 2 },
+        { k: 'ident', t: 'text', max: 150, l: 'Identificação do material', req: 1, w: 3 },
+        { k: 'vinc', t: 'area', max: 1000, l: 'Vinculação entre os materiais de consumo e as atividades do projeto de PD&I', req: 1, h: 'Nome, características e especificações; quantidade adquirida e motivo da escolha; aplicação no projeto; justificativa da aquisição e impacto direto na pesquisa.' }] },
+      { k: 'matAnexo', t: 'file', show: tem('mat'), l: 'Anexo comprobatório dos materiais', req: 1, h: 'PDF com notas fiscais e comprovantes de aquisição, registros de uso dos materiais no projeto e relatórios técnicos da aplicação dos insumos.' }
+    ]},
+    { title: 'Relação de recursos humanos', crit: 1, intro: 'Cada pessoa da empresa que atuou no desenvolvimento do projeto. Informe só as atividades ligadas ao projeto.', fields: [
+      { k: 'csv', t: 'custom', render: csvBox },
+      { k: 'rh', t: 'list', min: 1, l: 'Profissionais do projeto', add: 'Adicionar profissional', ti: o => o.nome, val: 'valor', fields: [
+        { k: 'cpf', t: 'cpf', l: 'CPF', req: 1, w: 1 }, { k: 'nome', t: 'text', l: 'Nome completo do profissional', req: 1, w: 3 },
+        { k: 'sexo', t: 'select', opts: [['F', 'Feminino'], ['M', 'Masculino']], l: 'Sexo', req: 1, w: 1 },
+        { k: 'tit', t: 'select', opts: TIT, l: 'Última titulação', req: 1, w: 1 },
+        { k: 'funcao', t: 'text', max: 100, l: 'Função desempenhada no projeto', req: 1, w: 3 },
+        { k: 'horas', t: 'int', l: 'Número total de horas trabalhadas no ano', req: 1, w: 1, h: 'Horas dedicadas a este projeto no ano-base, de acordo com o controle de horas.' },
+        { k: 'ded', t: 'select', opts: [['parcial', 'Parcial'], ['exclusiva', 'Exclusiva']], l: 'Dedicação ao projeto', req: 1, w: 1, h: 'Exclusiva é quem trabalhou só em P&D. Quem divide o tempo com outras atividades é parcial.' },
+        { k: 'valor', t: 'money', l: 'Valor total (R$) pago ao profissional', req: 1, w: 2, h: 'Valor pago pelo trabalho desenvolvido no projeto: salário, encargos e benefícios proporcionais às horas dedicadas.' },
+        { k: 'ativ', t: 'area', max: 3000, l: 'Descrição das atividades realizadas pelo profissional no projeto', req: 1, h: 'Funções, atividades realizadas e contribuição individual; por que o trabalho era necessário; contribuições técnicas ou científicas; impacto no desenvolvimento do projeto.' }] },
+      { k: 'rhDocs', t: 'file', show: tem('rh'), l: 'Anexo comprobatório dos recursos humanos', req: 1, h: 'PDF com: documentos que evidenciem a dedicação da equipe ao projeto (contratos, planos de trabalho executados, termos de compromisso, planilhas de horas); e um relato sobre os programas de formação e desenvolvimento em P&D da empresa, mostrando investimento contínuo em qualificação e cultura de inovação.' }
+    ]}
+  ]}
+];
+
+const projSel = { t: 'projsel', k: 'projetos', l: 'Projetos vinculados', req: 1 };
+const equip = doc => [
+  { k: 'ident', t: 'text', l: 'Identificação do equipamento (nome, modelo, função principal)', req: 1, w: 3 },
+  { k: 'doc', t: 'text', l: doc, req: 1, w: 1 }, { k: 'valor', t: 'money', l: 'Valor da aquisição (R$)', req: 1, w: 2 },
+  { k: 'espec', t: 'area', max: 500, l: 'Especificação técnica resumida', req: 1 }, projSel];
+const finExt = o => o.pctProprio !== '' && o.pctProprio != null && +o.pctProprio < 100;
+const B_DISP = [
+  { title: 'Fontes de financiamento do projeto de PD&I', intro: 'O sistema só libera as demais partes desta seção depois que estes campos são preenchidos e salvos.', fields: [
+    { k: 'pctProprio', t: 'int', max100: 1, l: 'Recursos próprios (%)', req: 1, w: 2, h: 'Percentual do total financiado só com recursos da própria empresa. A soma com os financiamentos precisa dar 100%.' },
+    { k: 'pctFin', t: 'custom', render: (o) => h('div', { class: 'f w2' }, h('div', { class: 'lab' }, h('span', { class: 'lt' }, 'Financiamentos (%)')), h('input', { type: 'text', disabled: true, value: o.pctProprio === '' || o.pctProprio == null ? '' : String(100 - Math.min(100, +o.pctProprio || 0)) })) },
+    { k: 'fontes', t: 'checks', col: 1, show: finExt, opts: FONTES, l: 'Fontes de financiamento', req: 1, h: 'Instituições onde a empresa buscou financiamento. A lista do sistema do MCTI pode ter nomes diferentes; o IBLT faz a correspondência.' },
+    { k: 'fonteOutra', t: 'text', show: o => finExt(o) && (o.fontes || []).includes('Outra(s)'), l: 'Qual(is) outra(s) fonte(s)?', req: 1 },
+    { k: 'fontesDesc', t: 'area', max: 2000, show: finExt, l: 'Descrição das fontes de financiamento', req: 1, h: 'Atenção: a parte paga com recurso público não reembolsável (subvenção) não entra na base do benefício. Só a contrapartida da empresa conta.', how: ['Justificativa e impacto: por que a fonte foi escolhida e como contribuiu para o P&D.', 'Não reembolsáveis: chamadas públicas, editais de subvenção ou apoio direto (EMBRAPII, agências estaduais, FINEP, CNPq, SEBRAE).', 'Reembolsáveis: linhas de crédito da FINEP e do BNDES, financiamentos de longo prazo.', 'Fundos de investimento: tipo (FIP, FIDC, venture capital, private equity) e nome do fundo.', 'Financiamento internacional: instituição (BID, Banco Mundial, agências estrangeiras) e finalidade.', 'Incentivos fiscais e regulatórios: Lei de Informática, Rota 2030/Mover, PADIS, PPB, regimes automotivos regionais, com as contrapartidas exigidas.'] }
+  ]},
+  { title: 'Patentes e registros: concessões', fields: [
+    { k: 'temPat', t: 'radio', opts: SN, l: 'No ano-base do projeto, e em decorrência do seu desenvolvimento, a empresa obteve concessão de algum registro de propriedade intelectual?', req: 1, h: 'Patente concedida ou cultivar registrado permite excluir até mais 20% dos gastos vinculados (art. 19, § 3º). Vale a concessão, não o depósito.' },
+    { k: 'pat', t: 'list', show: o => o.temPat === 'sim', min: 1, l: 'Registros concedidos', add: 'Adicionar registro', ti: o => o.num, fields: [
+      { k: 'tipo', t: 'select', opts: DIREITOS, l: 'Tipo de direito', req: 1, w: 3 },
+      { k: 'num', t: 'text', max: 250, l: 'Número de registro', req: 1, w: 3 },
+      { k: 'espec', t: 'area', max: 500, l: 'Especificação do registro', req: 1 }] },
+    { k: 'piDesc', t: 'area', max: 500, l: 'Especificação dos gastos com registro e manutenção de marcas, patentes e cultivares', h: 'Decorrente da utilização dos incentivos, informe só os gastos com registro e manutenção de marcas, patentes e cultivares, inclusive valores pagos no exterior. Se não houve, deixe em branco.' },
+    { k: 'piValor', t: 'money', l: 'Valor total (R$)', w: 2 }
+  ]},
+  { title: 'Bens intangíveis', intro: 'Gastos com bens intangíveis vinculados só às atividades de P&D (art. 17, IV): direitos de exploração de serviços técnicos especializados, aquisição ou licenciamento de marcas, patentes e softwares.', fields: [
+    { k: 'intang', t: 'list', l: 'Bens intangíveis', add: 'Adicionar bem intangível', ti: o => (o.desc || '').slice(0, 60), val: 'valor', fields: [
+      { k: 'desc', t: 'area', max: 1000, l: 'Descrição do bem intangível', req: 1 }, { k: 'just', t: 'area', max: 1000, l: 'Justificativa da vinculação do bem intangível às atividades de P&D', req: 1 },
+      { k: 'valor', t: 'money', l: 'Valor do dispêndio realizado (R$)', req: 1, w: 2 }, projSel] }
+  ]},
+  { title: 'Equipamentos adquiridos no ano-base', intro: 'Só equipamentos usados diretamente em P&D (art. 17, II e III). Se um equipamento serviu a mais de um projeto, marque todos.', fields: [
+    { k: 'eqNac', t: 'list', l: 'Equipamentos nacionais', add: 'Adicionar equipamento nacional', ti: o => o.ident, val: 'valor', fields: equip('Nº da nota fiscal') },
+    { k: 'eqImp', t: 'list', l: 'Equipamentos importados', add: 'Adicionar equipamento importado', ti: o => o.ident, val: 'valor', fields: equip('Nº da Declaração de Importação') }
+  ]}
+];
+const pesq = [
+  { k: 'cpf', t: 'cpf', l: 'CPF', req: 1, w: 1 }, { k: 'nome', t: 'text', l: 'Nome', req: 1, w: 3 },
+  { k: 'tit', t: 'select', opts: TIT, l: 'Titulação', req: 1, w: 2 },
+  { k: 'adm', t: 'date', l: 'Data de admissão', req: 1, w: 1 }, { k: 'dem', t: 'date', l: 'Data de demissão (se aplicável)', w: 1 },
+  { k: 'meses', t: 'select', opts: MESES, l: 'Meses trabalhados no ano', req: 1, w: 2 }];
+const B_PESQ = [{ title: 'Pesquisadores com dedicação exclusiva', crit: 1, intro: 'Art. 8º do Decreto 5.798/2006. O aumento do número de pesquisadores exclusivos de um ano para o outro eleva a exclusão: mais 10% com aumento de até 5%, mais 20% acima de 5%.', fields: [
+  { k: 'tem', t: 'radio', opts: SN, l: 'A empresa contratou pesquisadores em regime de dedicação exclusiva no ano-base, para o desenvolvimento dos projetos de P&D?', req: 1, h: 'Só contam os que atuaram exclusivamente em projetos incentivados pela Lei do Bem. Valem novos contratados e empregados que tiveram o contrato alterado para atuar só em P&D. Bolsistas, autônomos e MEI ficam de fora.' },
+  { k: 'base', t: 'list', show: o => o.tem === 'sim', min: 1, l: `Pesquisadores do ano-base (${AB})`, add: 'Adicionar pesquisador', ti: o => o.nome, fields: pesq },
+  { k: 'aumento', t: 'radio', show: o => o.tem === 'sim', opts: SN, l: 'Houve aumento no número de pesquisadores contratados com dedicação exclusiva do ano anterior em relação ao ano-base, mesmo que decorrente de remanejamento interno?', req: 1, h: 'Nos termos da Instrução Normativa RFB nº 1.187/2011. Se a resposta for Sim, é preciso informar também os pesquisadores do ano-base anterior, exceto se não havia nenhum.' },
+  { k: 'ant', t: 'list', show: o => o.tem === 'sim' && o.aumento === 'sim', l: `Pesquisadores do ano-base anterior (${AB - 1})`, add: 'Adicionar pesquisador', ti: o => o.nome, fields: pesq },
+  { k: 'metod', t: 'radio', col: 1, show: o => o.tem === 'sim' && o.aumento === 'sim', l: 'Metodologia de cálculo do incremento', req: 1, opts: [['1', 'Metodologia 1', 'Compara os pesquisadores com contrato em vigor em 31/12 do ano-base com os de 31/12 do ano anterior.'], ['2', 'Metodologia 2', 'Soma os meses trabalhados por cada pesquisador e divide por 12, nos dois anos. Exige anexar a memória de cálculo.']], h: 'O MCTI aceita as duas. Se tiver dúvida, deixe para o IBLT definir.' },
+  { k: 'inc', t: 'custom', render: o => o.tem === 'sim' && o.aumento === 'sim' ? h('div', { class: 'f' }, h('div', { class: 'info' }, incremento(o))) : null },
+  { k: 'anexo', t: 'file', show: o => o.tem === 'sim', l: 'Anexo', h: 'PDF de até 10 MB. Na Metodologia 2, a memória de cálculo do incremento é obrigatória.' }
+]}];
+const B_A19 = [{ title: 'Dispêndio com ICT (art. 19-A da Lei nº 11.196/05)', intro: 'Investimentos em projetos de pesquisa conduzidos por ICT pública ou privada sem fins lucrativos, aprovados previamente. Veja os arts. 12, 13 e 14 da Instrução Normativa RFB nº 1.187/2011. Não confunda com a contratação comum de universidade, que fica dentro de cada projeto.', fields: [
+  { k: 'tem', t: 'radio', opts: SN, l: 'Dispêndio com ICT pública ou privada sem fins lucrativos?', req: 1, h: 'A maioria das empresas responde Não. Só entram projetos com portaria de aprovação vigente.' },
+  { k: 'itens', t: 'list', show: o => o.tem === 'sim', min: 1, l: 'Projetos com ICT', add: 'Adicionar projeto', ti: o => o.ict, val: 'valor', fields: [
+    { k: 'portaria', t: 'text', l: 'Número da portaria de aprovação', req: 1, w: 2 }, { k: 'cnpj', t: 'cnpj', l: 'CNPJ', req: 1, w: 1 }, { k: 'ict', t: 'text', l: 'Nome da ICT', req: 1, w: 3 },
+    { k: 'desc', t: 'area', max: 4000, big: 1, l: 'Descrição do projeto', req: 1, h: 'Detalhe as atividades desenvolvidas no projeto apoiado.' },
+    { k: 'valor', t: 'money', l: 'Valor transferido (R$)', req: 1, w: 2, h: 'Valor efetivamente transferido para a ICT no ano-base.' }] },
+  { k: 'anexo', t: 'file', show: o => o.tem === 'sim' && (o.itens || []).length > 0, l: 'Anexo comprobatório', req: 1, h: 'PDF com contratos, convênios, termos de parceria ou comprovantes de repasse de valores.' }
+]}];
+const INC = [
+  ['Dedução adicional', [
+    ['d60', 'Até 60% da soma dos dispêndios realizados no ano-base', 'Exclusão do lucro líquido e da base da CSLL (art. 8º do Decreto 5.798/2006, ou art. 16 para informática e automação).'],
+    ['d20', 'Mais 20%, por incremento de pesquisadores exclusivos acima de 5%', 'Em relação à média dos pesquisadores com contrato no ano anterior (inciso I do § 1º do art. 8º). Exige informar os pesquisadores do ano-base e do ano anterior.'],
+    ['d10', 'Mais 10%, por incremento de pesquisadores exclusivos de até 5%', 'Inciso II do § 1º do art. 8º. Exige informar os pesquisadores do ano-base e do ano anterior.'],
+    ['dPat', 'Até 20% dos dispêndios vinculados a patente concedida ou cultivar registrado', '§ 4º do art. 8º do Decreto 5.798/2006.'],
+    ['dIct', 'De 50% a 250% dos dispêndios em projeto executado por ICT', 'Inciso I do § 1º do art. 19-A da Lei 11.196/05.']]],
+  ['Reduções do IPI', [
+    ['ipiNac', '50% do IPI sobre equipamentos nacionais destinados à PD&I', 'Inciso II do art. 3º do Decreto 5.798/2006.'],
+    ['ipiImp', '50% do IPI sobre equipamentos importados destinados à PD&I', 'Inciso II do art. 3º do Decreto 5.798/2006.']]],
+  ['Imposto de renda na fonte', [
+    ['irrf', 'Redução a zero do IR na fonte em remessas para registro e manutenção de marcas, patentes e cultivares', 'Inciso VI do art. 3º.']]],
+  ['Depreciação acelerada', [
+    ['depInt', 'Depreciação integral dos equipamentos novos adquiridos no ano-base para PD&I', 'Inciso III do art. 3º do Decreto 5.798/2006.'],
+    ['depSaldo', 'Dedução do saldo não depreciado, no ano em que for concluída a utilização', 'Instalações fixas, equipamentos, máquinas, aparelhos e instrumentos destinados à PD&I (art. 9º).']]],
+  ['Amortização acelerada', [
+    ['amoAno', 'Dedução dos dispêndios com aquisição de bens intangíveis destinados à PD&I no ano-base', 'Inciso IV do art. 3º do Decreto 5.798/2006.'],
+    ['amoSaldo', 'Dedução do saldo não amortizado, no ano em que for concluída a utilização', 'Art. 9º do Decreto 5.798/2006.']]]
+];
+const INC_KEYS = INC.flatMap(g => g[1].map(x => x[0]));
+const B_INC = [
+  { title: 'Incentivos fiscais do programa', intro: 'Quem preenche é a contabilidade, com os valores usados na apuração do imposto (os mesmos da ECF). Todos os campos precisam de valor: se um incentivo não foi usado, informe R$ 0,00.', fields: [
+    { k: 'custeio', t: 'custom', render: custeioBox },
+    { k: 'zero', t: 'custom', render: o => h('div', { class: 'f' }, h('button', { class: 'btn sm', type: 'button', onclick: () => { INC_KEYS.forEach(k => { if (!o[k]) o[k] = '0,00'; }); save(); render(); } }, 'Preencher com R$ 0,00 o que está em branco')) }
+  ]},
+  ...INC.map(([titulo, itens]) => ({ title: titulo, fields: itens.map(([k, l, hh]) => ({ k, t: 'money', l: l + ' (R$)', req: 1, w: 3, h: hh, live: 1 })) })),
+  { title: 'Totais', intro: 'No sistema do MCTI estes totais são calculados automaticamente.', fields: [
+    { k: 'tot', t: 'custom', render: totaisBox },
+    { k: 'obs', t: 'area', max: 1000, l: 'Observações da contabilidade para o IBLT', h: 'Não é campo do FORMP&D.' }
+  ]}
+];
+const B_APERF = [{ title: 'Aperfeiçoamento do Capítulo III da Lei do Bem', intro: 'Seção opcional do FORMP&D. As contribuições podem orientar ações futuras de modernização da política e do sistema.', fields: [
+  { k: 'gestao', t: 'area', max: 2000, l: 'Melhorias na gestão do instrumento (Capítulo III da Lei nº 11.196/2005)', h: 'Propostas, comentários ou críticas construtivas sobre a gestão dos incentivos fiscais à P&D.' },
+  { k: 'sistema', t: 'area', max: 2000, l: 'Aperfeiçoamento do sistema FORMP&D', h: 'Facilidade de uso e navegação, campos e estrutura do formulário, funcionalidades desejáveis, integração com sistemas das empresas, estabilidade e suporte no período de declaração.' }
+]}];
+const B_DOCS = [{ title: 'Documentos gerais da empresa', intro: 'Não fazem parte do FORMP&D, mas o IBLT precisa deles para conferir a elegibilidade e conciliar os valores. Aqui vale qualquer formato.', fields: [
+  { k: 'cndFed', t: 'file', any: 1, l: `Certidões federais vigentes ao longo de ${AB}`, req: 1, h: 'Certidão de débitos relativos a créditos tributários federais e à dívida ativa da União. Envie as que cobrem os dois semestres.' },
+  { k: 'cndEst', t: 'file', any: 1, l: 'Certidão estadual' }, { k: 'cndMun', t: 'file', any: 1, l: 'Certidão municipal' },
+  { k: 'contab', t: 'file', any: 1, l: 'Plano de contas e razão das contas ou centros de custo de P&D', req: 1, h: 'Balancete ou razão analítico que mostre os gastos de cada projeto.' },
+  { k: 'folha', t: 'file', any: 1, l: 'Resumo da folha da equipe de P&D', h: 'Salários, encargos e benefícios por pessoa e por mês.' },
+  { k: 'outros', t: 'file', any: 1, l: 'Outros documentos' }
+]}];
+
+/* ============ ESTADO ============ */
+let S = { ui: { step: 'inicio', proj: null, tab: 'id' }, empresa: {}, projetos: [], disp: {}, pesq: {}, a19: {}, incent: {}, aperf: {}, docs: {}, decl: {} };
+const FILES = {}, OPEN = new Set();
+const DB = { db: null,
+  open() { return new Promise(r => { try { const q = indexedDB.open('iblt-ldb', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => { this.db = q.result; r(); }; q.onerror = () => r(); } catch (e) { r(); } }); },
+  put(id, f) { FILES[id] = f; try { this.db && this.db.transaction('f', 'readwrite').objectStore('f').put(f, id); } catch (e) {} },
+  del(id) { delete FILES[id]; try { this.db && this.db.transaction('f', 'readwrite').objectStore('f').delete(id); } catch (e) {} },
+  all() { return new Promise(r => { if (!this.db) return r(); try { const c = this.db.transaction('f').objectStore('f').openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { FILES[cur.key] = cur.value; cur.continue(); } else r(); }; c.onerror = () => r(); } catch (e) { r(); } }); } };
+let st;
+function save() { clearTimeout(st); st = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); $('#saved').textContent = 'Rascunho salvo neste navegador às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { $('#saved').textContent = 'Não foi possível salvar neste navegador. Use "Salvar rascunho em arquivo".'; } renderNav(); }, 250); }
+window.addEventListener('pagehide', () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} });
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.empresa) S = Object.assign(S, j); } catch (e) {} }
+
+/* ============ PROGRESSO ============ */
+function filled(f, o) { const v = o[f.k]; if (f.t === 'kw') return (v || []).some(x => x && x.trim()); if (Array.isArray(v)) return v.length > 0; return v != null && String(v).trim() !== ''; }
+function walk(blocks, o, cb, path) { for (const b of blocks) { if (b.show && !b.show(o)) continue; for (const f of b.fields) { if (f.t === 'note' || f.t === 'custom') continue; if (f.show && !f.show(o)) continue;
+  if (f.t === 'list') { const arr = o[f.k] || (o[f.k] = []); if (f.min) cb(f, arr.length >= f.min, path); arr.forEach((it, i) => walk([{ fields: f.fields }], it, cb, (path ? path + ' > ' : '') + f.l + ' ' + (i + 1))); }
+  else if (f.req) cb(f, filled(f, o), path); } } }
+function prog(blocks, o) { let d = 0, t = 0; walk(blocks, o, (f, ok) => { t++; if (ok) d++; }); return [d, t]; }
+function missing(blocks, o, pre) { const m = []; walk(blocks, o, (f, ok, path) => { if (!ok) m.push([pre, path, f.l].filter(Boolean).join(' > ')); }); return m; }
+const projBlocks = () => P_TABS.flatMap(t => t.blocks);
+const STEPS = [
+  { id: 'inicio', nome: 'Como funciona' },
+  { id: 'empresa', nome: 'Identificação da empresa', sec: 'Seção do FORMP&D', quem: 'Administrativo ou contabilidade', blocks: B_EMP, obj: () => S.empresa, lead: 'Dados cadastrais, características e a estrutura de P&D da empresa.' },
+  { id: 'projetos', nome: 'Programa e atividades de PD&I', sec: 'Seção do FORMP&D' },
+  { id: 'disp', nome: 'Dispêndios do programa', sec: 'Seção do FORMP&D', quem: 'Financeiro, contabilidade e jurídico', blocks: B_DISP, obj: () => S.disp, lead: 'Fontes de financiamento, patentes e registros, bens intangíveis e equipamentos. Vale para a empresa como um todo.' },
+  { id: 'pesq', nome: 'Pesquisador exclusivo', sec: 'Seção do FORMP&D', quem: 'RH', blocks: B_PESQ, obj: () => S.pesq, lead: `Quem trabalhou somente em P&D em ${AB} e, se houve aumento, em ${AB - 1}.` },
+  { id: 'a19', nome: 'Art. 19-A (ICT)', sec: 'Seção do FORMP&D', quem: 'Jurídico ou financeiro', blocks: B_A19, obj: () => S.a19, lead: 'Só para quem tem projeto com ICT aprovado por portaria.' },
+  { id: 'incent', nome: 'Incentivos fiscais do programa', sec: 'Seção do FORMP&D', quem: 'Contabilidade', blocks: B_INC, obj: () => S.incent, lead: 'Os valores de benefício efetivamente usados na apuração do imposto.' },
+  { id: 'aperf', nome: 'Aperfeiçoamento da Lei do Bem', sec: 'Seção opcional do FORMP&D', quem: 'Quem quiser opinar', blocks: B_APERF, obj: () => S.aperf, lead: 'Sugestões da empresa ao MCTI. Pode ficar em branco.' },
+  { id: 'docs', nome: 'Documentos', quem: 'Administrativo ou contabilidade', blocks: B_DOCS, obj: () => S.docs, lead: 'Certidões e relatórios contábeis.' },
+  { id: 'envio', nome: 'Revisão e envio' }
+];
+function stepProg(s) { if (s.blocks) return prog(s.blocks, s.obj()); if (s.id === 'projetos') { let d = 0, t = 1; if (S.projetos.length) d = 1; S.projetos.forEach(p => { const [a, b] = prog(projBlocks(), p); d += a; t += b; }); return [d, t]; } return null; }
+
+/* ============ MÁSCARAS ============ */
+const mCNPJ = v => { v = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14); let o = ''; for (let i = 0; i < v.length; i++) { if (i === 2 || i === 5) o += '.'; if (i === 8) o += '/'; if (i === 12) o += '-'; o += v[i]; } return o; };
+const mCPF = v => { v = v.replace(/\D/g, '').slice(0, 11); let o = ''; for (let i = 0; i < v.length; i++) { if (i === 3 || i === 6) o += '.'; if (i === 9) o += '-'; o += v[i]; } return o; };
+const mMoney = v => { const d = v.replace(/\D/g, '').replace(/^0+/, '').slice(0, 15); return d ? money(parseInt(d, 10) / 100) : ''; };
+function cpfOk(v) { const d = v.replace(/\D/g, ''); if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false; for (let n = 9; n < 11; n++) { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); if ((s * 10) % 11 % 10 !== +d[n]) return false; } return true; }
+
+/* ============ RENDER DE CAMPOS ============ */
+function tip(t) { return t ? h('span', { class: 'tip' }, h('button', { type: 'button', 'aria-label': 'Ajuda' }, '?'), h('span', { role: 'tooltip' }, t)) : null; }
+function labrow(f, id) { return h('div', { class: 'lab' }, id ? h('label', { for: id }, f.l) : h('span', { class: 'lt' }, f.l), f.crit && h('span', { class: 'tag crit' }, 'campo crítico'), !f.req && !f.min && h('span', { class: 'tag opc' }, 'opcional'), tip(f.h)); }
+function F(f, o) {
+  if (f.show && !f.show(o)) return null;
+  if (f.t === 'custom') return f.render(o);
+  if (f.t === 'note') return h('div', { class: 'f' }, h('div', { class: f.cls || 'info' }, f.text));
+  if (f.t === 'list') return L(f, o);
+  const id = 'f' + uid(), w = h('div', { class: 'f' + (f.w ? ' w' + f.w : '') });
+  const set = v => { o[f.k] = v; save(); };
+  if (['text', 'email', 'cnpj', 'cpf', 'money', 'int', 'date', 'sug'].includes(f.t)) {
+    const warn = h('div', { class: 'warn' }), cnt = f.max ? h('span') : null;
+    const upd = () => { if (cnt) cnt.textContent = `${(o[f.k] || '').length} / ${f.max}`; warn.textContent = f.t === 'cpf' && (o[f.k] || '').length === 14 && !cpfOk(o[f.k]) ? 'CPF inválido. Confira os dígitos.' : f.t === 'cnpj' && o[f.k] && o[f.k].length < 18 ? 'CNPJ incompleto.' : ''; };
+    const inp = h('input', { id, list: f.t === 'sug' ? id + 'l' : null, type: f.t === 'date' ? 'date' : f.t === 'email' ? 'email' : 'text', value: o[f.k] || '', maxlength: f.max || null, inputmode: f.t === 'money' || f.t === 'int' || f.t === 'cpf' ? 'numeric' : null, placeholder: f.t === 'money' ? '0,00' : f.t === 'cnpj' ? '00.000.000/0000-00' : f.t === 'cpf' ? '000.000.000-00' : null,
+      oninput: e => { let v = e.target.value; if (f.t === 'cnpj') v = mCNPJ(v); if (f.t === 'cpf') v = mCPF(v); if (f.t === 'money') v = mMoney(v); if (f.t === 'int') { v = v.replace(/\D/g, '').slice(0, 9); if (f.max100 && +v > 100) v = '100'; } e.target.value = v; set(v); upd(); if (f.live) updTot(); },
+      onchange: () => { if (f.max100) render(); } });
+    upd(); w.append(labrow(f, id), inp); if (f.t === 'sug') w.append(h('datalist', { id: id + 'l' }, f.sug.map(x => h('option', { value: x })))); if (cnt) w.append(h('div', { class: 'cnt' }, h('span'), cnt)); w.append(warn);
+  } else if (f.t === 'area') {
+    const cnt = h('span'), upd = () => { const n = (o[f.k] || '').length; cnt.textContent = `${n} / ${f.max} caracteres`; cnt.className = n > f.max ? 'over' : n > f.max * .9 ? 'near' : ''; };
+    const ta = h('textarea', { id, maxlength: f.max, style: f.big ? 'min-height:220px' : null, oninput: e => { set(e.target.value); upd(); } }); ta.value = o[f.k] || ''; upd();
+    w.append(labrow(f, id)); if (f.how) w.append(h('details', { class: 'how' }, h('summary', null, 'Como escrever este campo'), h('ol', null, f.how.map(x => h('li', null, x))))); w.append(ta, h('div', { class: 'cnt' }, h('span', null, 'Mesmo limite do sistema do MCTI.'), cnt));
+  } else if (f.t === 'select') {
+    const chk = h('div', { class: 'warn' }, f.check ? f.check(o) : '');
+    w.append(labrow(f, id), h('select', { id, onchange: e => { set(e.target.value); if (f.check) chk.textContent = f.check(o); if (f.check) render(); } }, h('option', { value: '' }, 'Selecione'), (typeof f.opts === 'function' ? f.opts(o) : f.opts).map(([v, l]) => h('option', { value: v, selected: o[f.k] === v }, l))), chk);
+  } else if (f.t === 'radio' || f.t === 'checks' || f.t === 'projsel') {
+    const multi = f.t !== 'radio', opts = f.t === 'projsel' ? S.projetos.map((p, i) => [p.id, p.titulo || `Projeto ${i + 1} (sem título)`]) : f.opts;
+    if (multi && !Array.isArray(o[f.k])) o[f.k] = [];
+    w.append(labrow(f), h('div', { class: 'opts' + (f.col ? ' col' : ''), role: multi ? 'group' : 'radiogroup', 'aria-label': f.l }, opts.length ? opts.map(([v, l, d]) => h('label', { class: 'opt' + (multi ? '' : ' r') },
+      h('input', { type: multi ? 'checkbox' : 'radio', name: id, value: v, checked: multi ? o[f.k].includes(v) : o[f.k] === v, onchange: e => { if (multi) { const s = new Set(o[f.k]); e.target.checked ? s.add(v) : s.delete(v); set([...s]); } else set(v); render(); } }),
+      h('span', { class: 'bx' }), h('span', null, l, d && h('small', null, d)))) : h('span', { class: 'hint' }, 'Cadastre os projetos na etapa Projetos de PD&I para poder vinculá-los aqui.')));
+  } else if (f.t === 'kw') {
+    if (!Array.isArray(o[f.k])) o[f.k] = ['', '', '', '', ''];
+    w.append(labrow(f), h('div', { class: 'grid', style: 'margin-top:0;gap:8px' }, o[f.k].map((v, i) => h('div', { class: 'f w1', style: i > 2 ? 'grid-column:span 3' : null }, h('input', { type: 'text', maxlength: 50, value: v, 'aria-label': 'Palavra-chave ' + (i + 1), placeholder: 'Palavra-chave ' + (i + 1), oninput: e => { o[f.k][i] = e.target.value; save(); } })))));
+  } else if (f.t === 'file') {
+    if (!Array.isArray(o[f.k])) o[f.k] = [];
+    const add = fl => { for (const x of fl) { if (!f.any && !/\.pdf$/i.test(x.name)) { toast(`"${x.name}" não é PDF. O sistema do MCTI só aceita anexos em PDF.`); continue; } if (x.size > CFG.maxMB * 1048576) { toast(`"${x.name}" passa de ${CFG.maxMB} MB. Reduza ou divida o arquivo.`); continue; } const fid = uid(); DB.put(fid, x); o[f.k].push({ fid, name: x.name, size: x.size }); } save(); render(); };
+    const inp = h('input', { type: 'file', id, multiple: true, class: 'sr', accept: f.any ? '.pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv,.doc,.docx,.zip' : '.pdf', onchange: e => add(e.target.files) });
+    const drop = h('div', { class: 'drop', ondragover: e => { e.preventDefault(); drop.classList.add('over'); }, ondragleave: () => drop.classList.remove('over'), ondrop: e => { e.preventDefault(); add(e.dataTransfer.files); } }, h('label', { class: 'btn sm', for: id }, 'Escolher arquivos'), inp, h('span', null, f.any ? `ou arraste aqui. Até ${CFG.maxMB} MB cada.` : `ou arraste aqui. Só PDF, até ${CFG.maxMB} MB cada.`));
+    w.append(labrow(f), drop); if (o[f.k].length) w.append(h('ul', { class: 'files' }, o[f.k].map((x, i) => h('li', { class: FILES[x.fid] ? '' : 'miss' }, h('b', null, x.name), h('small', null, FILES[x.fid] ? (x.size / 1048576).toFixed(1) + ' MB' : 'selecione de novo neste computador'), h('button', { class: 'btn sm ghost danger', type: 'button', onclick: () => { DB.del(x.fid); o[f.k].splice(i, 1); save(); render(); } }, 'Remover')))));
+  }
+  return w;
+}
+function L(f, o) {
+  const arr = o[f.k] || (o[f.k] = []);
+  const w = h('div', { class: 'f' });
+  w.append(h('div', { class: 'listhead' }, h('div', { class: 'lab', style: 'margin:0' }, h('span', { class: 'lt' }, f.l), f.crit && h('span', { class: 'tag crit' }, 'campo crítico'), !f.min && h('span', { class: 'tag opc' }, 'se houver'), tip(f.h)),
+    h('button', { class: 'btn sm', type: 'button', onclick: () => { const it = { id: uid() }; arr.push(it); OPEN.add(it.id); save(); render(); } }, '+ ' + f.add)));
+  if (!arr.length) w.append(h('div', { class: 'empty' }, f.min ? 'Nenhum item ainda. Adicione pelo menos um.' : 'Nenhum item. Se não houve, siga em frente.'));
+  arr.forEach((it, i) => { const [d, t] = prog([{ fields: f.fields }], it);
+    const rm = h('button', { class: 'btn sm ghost danger', type: 'button', onclick: e => { e.preventDefault(); if (rm.dataset.c) { arr.splice(i, 1); save(); render(); } else { rm.dataset.c = 1; rm.textContent = 'Confirmar remoção'; setTimeout(() => { delete rm.dataset.c; rm.textContent = 'Remover'; }, 3000); } } }, 'Remover');
+    w.append(h('details', { class: 'item', open: OPEN.has(it.id), ontoggle: e => e.target.open ? OPEN.add(it.id) : OPEN.delete(it.id) },
+      h('summary', null, h('span', { class: 'ti' }, (f.ti && f.ti(it)) || `Item ${i + 1} (preencha abaixo)`), f.val && it[f.val] && h('span', { class: 'pg' }, 'R$ ' + it[f.val]), h('span', { class: 'pg' + (d === t ? ' ok' : '') }, d === t ? 'completo' : `${d} de ${t}`), rm),
+      h('div', { class: 'grid' }, f.fields.map(x => F(x, it))))); });
+  return w;
+}
+function blocksUI(blocks, o) { return blocks.map(b => (b.show && !b.show(o)) ? null : h('section', { class: 'block' }, h('h3', null, b.title, b.crit && h('span', { class: 'tag crit', style: 'margin-left:10px;font-family:var(--sans)' }, 'campo crítico')), b.intro && h('p', { class: 'bi' }, b.intro), h('div', { class: 'grid' }, b.fields.map(f => F(f, o))))); }
+
+/* ============ BLOCOS ESPECIAIS ============ */
+function csvBox() {
+  const p = cur(); if (!p) return null;
+  const modelo = () => dl('modelo-equipe.csv', '﻿cpf;nome;sexo;titulacao;funcao;horas;dedicacao;valor;atividades\n000.000.000-00;Maria Silva;F;Mestre;Pesquisadora;820;parcial;45.300,00;Planejou e executou os ensaios de bancada\n', 'text/csv');
+  const imp = e => { const fl = e.target.files[0]; if (!fl) return; const r = new FileReader(); r.onload = () => { const lines = String(r.result).replace(/^﻿/, '').split(/\r?\n/).filter(x => x.trim()); let n = 0;
+    lines.slice(1).forEach(ln => { const c = ln.split(/;(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x => x.replace(/^"|"$/g, '').replace(/""/g, '"').trim()); if (c.length < 2 || !c[1]) return;
+      const tit = (TIT.find(([v, l]) => l.toLowerCase().startsWith((c[3] || '').toLowerCase().slice(0, 4)) && c[3]) || [''])[0];
+      p.rh.push({ id: uid(), cpf: mCPF(c[0] || ''), nome: c[1], sexo: /^f/i.test(c[2] || '') ? 'F' : /^m/i.test(c[2] || '') ? 'M' : '', tit, funcao: (c[4] || '').slice(0, 100), horas: (c[5] || '').replace(/\D/g, ''), ded: /excl/i.test(c[6] || '') ? 'exclusiva' : /parc/i.test(c[6] || '') ? 'parcial' : '', valor: mMoney(/,\d{2}$/.test(c[7] || '') ? c[7] : (c[7] || '') + '00'), ativ: (c[8] || '').slice(0, 3000) }); n++; });
+    save(); render(); toast(n ? `${n} profissionais importados. Confira cada um.` : 'Nenhuma linha válida encontrada na planilha.'); }; r.readAsText(fl); e.target.value = ''; };
+  return h('div', { class: 'f' }, h('div', { class: 'info' }, 'Equipe grande? Baixe o modelo, preencha no Excel (salvando como CSV separado por ponto e vírgula) e importe de uma vez. ', h('span', { style: 'display:inline-flex;gap:8px;margin-top:8px;flex-wrap:wrap' }, h('button', { class: 'btn sm', type: 'button', onclick: modelo }, 'Baixar modelo'), h('label', { class: 'btn sm' }, 'Importar planilha', h('input', { type: 'file', accept: '.csv,.txt', class: 'sr', onchange: imp })))));
+}
+function totais() { return S.projetos.map((p, i) => { const rh = sum(p.rh, 'valor'), te = ['univ', 'inv', 'mepp', 'spf', 'spj'].reduce((t, k) => t + sum(p[k], 'valor'), 0), ma = sum(p.mat, 'valor'); return { nome: p.titulo || `Projeto ${i + 1}`, rh, te, ma, tot: rh + te + ma }; }); }
+function custeioBox() {
+  const t = totais(), T = t.reduce((a, b) => a + b.tot, 0);
+  return h('div', { class: 'f' }, h('div', { class: 'info' }, h('strong', { style: 'color:var(--tinta)' }, 'Dedução da soma dos dispêndios de custeio realizados no ano-base (art. 3º, I)'),
+    h('p', { style: 'margin:6px 0 0;font-size:.88rem' }, 'Pesquisadores, serviços de terceiros, apoio técnico e material de consumo. O sistema do MCTI calcula este campo a partir dos projetos. Abaixo, o que já foi informado aqui.'),
+    T ? h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Projeto'), h('th', { class: 'num' }, 'Pessoas'), h('th', { class: 'num' }, 'Terceiros'), h('th', { class: 'num' }, 'Materiais'), h('th', { class: 'num' }, 'Total'))),
+      h('tbody', null, t.map(x => h('tr', null, h('td', null, x.nome), h('td', { class: 'num' }, money(x.rh)), h('td', { class: 'num' }, money(x.te)), h('td', { class: 'num' }, money(x.ma)), h('td', { class: 'num' }, money(x.tot))))),
+      h('tfoot', null, h('tr', null, h('td', { colspan: 4 }, 'Dispêndios de custeio informados'), h('td', { class: 'num' }, 'R$ ' + money(T))), h('tr', null, h('td', { colspan: 4 }, 'Referência: exclusão adicional a 60%'), h('td', { class: 'num' }, 'R$ ' + money(T * .6))), h('tr', null, h('td', { colspan: 4 }, 'Referência: economia aproximada de imposto (34%)'), h('td', { class: 'num', style: 'color:var(--petroleo)' }, 'R$ ' + money(T * .6 * .34))))))
+      : h('p', { style: 'margin:8px 0 0' }, 'Ainda não há valores nos projetos.'),
+    h('p', { style: 'margin:10px 0 0;font-size:.84rem' }, 'As linhas de referência são só uma estimativa. O valor final depende da análise de cada gasto, do lucro do ano e do percentual aplicável.')));
+}
+function totaisBox() {
+  const linha = (id, t) => h('tr', null, h('td', null, t), h('td', { class: 'num', id }, ''));
+  const el = h('div', { class: 'f' }, h('table', null, h('tbody', null, linha('tDed', 'Total das deduções adicionais'), linha('tIpi', 'Total das reduções do IPI'), linha('tDep', 'Total da depreciação acelerada incentivada'), linha('tAmo', 'Total da amortização acelerada'))),
+    h('p', { class: 'hint' }, 'O "Total dos incentivos" e o "Total do diferimento" aparecem só no sistema do MCTI.'));
+  setTimeout(updTot, 0); return el;
+}
+function updTot() {
+  const o = S.incent, s = (...k) => 'R$ ' + money(k.reduce((t, x) => t + pm(o[x]), 0)), put = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  put('tDed', s('d60', 'd20', 'd10', 'dPat', 'dIct')); put('tIpi', s('ipiNac', 'ipiImp')); put('tDep', s('depInt', 'depSaldo')); put('tAmo', s('amoAno', 'amoSaldo'));
+}
+function incremento(o) {
+  const fim = (arr, ano) => (arr || []).filter(p => !p.dem || p.dem > `${ano}-12-31`).length, med = arr => (arr || []).reduce((t, p) => t + (+p.meses || 0), 0) / 12;
+  const v = (a, b) => a > 0 ? `${((b - a) / a * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%` : (b > 0 ? 'sem base no ano anterior' : '0%');
+  const a1 = fim(o.ant, AB - 1), b1 = fim(o.base, AB), a2 = med(o.ant), b2 = med(o.base), n = x => x.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  return [h('strong', { style: 'color:var(--tinta)' }, 'Conferência do incremento com o que foi informado'),
+    h('table', null, h('thead', null, h('tr', null, h('th', null, 'Metodologia'), h('th', { class: 'num' }, String(AB - 1)), h('th', { class: 'num' }, String(AB)), h('th', { class: 'num' }, 'Variação'))),
+      h('tbody', null, h('tr', null, h('td', null, '1: contratos em vigor em 31/12'), h('td', { class: 'num' }, n(a1)), h('td', { class: 'num' }, n(b1)), h('td', { class: 'num' }, v(a1, b1))),
+        h('tr', null, h('td', null, '2: meses trabalhados dividido por 12'), h('td', { class: 'num' }, n(a2)), h('td', { class: 'num' }, n(b2)), h('td', { class: 'num' }, v(a2, b2))))),
+    h('p', { style: 'margin:10px 0 0;font-size:.84rem' }, 'Aumento de até 5% dá direito a mais 10% de exclusão; acima de 5%, a mais 20%. O cálculo definitivo é conferido pelo IBLT.')];
+}
+function relatorio() {
+  const P = S.projetos, all = k => P.flatMap(p => p[k] || []), rh = all('rh'), R = v => 'R$ ' + money(v);
+  const cel = (t, d) => { const x = rh.filter(p => p.tit === t && p.ded === d); return [x.length, sum(x, 'valor'), x.reduce((s, p) => s + (+p.horas || 0), 0)]; };
+  const linhasRH = TIT.filter(([v]) => v !== 'apoio').map(([v, l]) => { const a = cel(v, 'parcial'), b = cel(v, 'exclusiva'); return h('tr', null, h('td', null, l), h('td', { class: 'num' }, a[0]), h('td', { class: 'num' }, money(a[1])), h('td', { class: 'num' }, a[2]), h('td', { class: 'num' }, b[0]), h('td', { class: 'num' }, money(b[1])), h('td', { class: 'num' }, b[2]), h('td', { class: 'num' }, money(a[1] + b[1])), h('td', { class: 'num' }, a[2] + b[2])); });
+  const ap = rh.filter(p => p.tit === 'apoio'), f = (k, c) => sum(all(k).filter(c || (() => 1)), 'valor');
+  const d = S.disp, it = [
+    ['Recursos humanos', sum(rh, 'valor'), ''], ['Serviços de terceiros', null, ''], ['Universidades', f('univ', x => x.tipo === 'univ'), 'rec2'], ['Instituições de pesquisa', f('univ', x => x.tipo !== 'univ'), 'rec2'],
+    ['Inventor independente contratado', f('inv', x => x.tipo !== 'transf'), 'rec2'], ['Microempresas', f('mepp', x => x.tipo === 'me'), 'rec2'], ['Empresas de pequeno porte', f('mepp', x => x.tipo !== 'me'), 'rec2'], ['Inventor independente, valores transferidos', f('inv', x => x.tipo === 'transf'), 'rec2'],
+    ['Apoio técnico, TIB e despesas operacionais: pessoa física', f('spf'), 'rec'], ['Apoio técnico, TIB e despesas operacionais: pessoa jurídica', f('spj'), 'rec'],
+    ['Material de consumo', f('mat'), ''], ['Patentes e registros', pm(d.piValor), ''], ['Bens intangíveis', sum(d.intang, 'valor'), ''], ['Equipamentos nacionais adquiridos no ano-base', sum(d.eqNac, 'valor'), ''], ['Equipamentos importados adquiridos no ano-base', sum(d.eqImp, 'valor'), ''], ['Art. 19-A da Lei nº 11.196/05', sum(S.a19.itens, 'valor'), '']];
+  const total = it.reduce((t, x) => t + (x[1] || 0), 0);
+  return h('section', { class: 'block' }, h('h3', null, 'Relatório de preenchimento'), h('p', { class: 'bi' }, 'É a tela de conferência do FORMP&D, montada com o que já foi informado aqui. Use para checar se os totais batem com a contabilidade.'),
+    h('h4', { style: 'margin-top:18px' }, 'Quadro analítico de recursos humanos'),
+    h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, h('th', null, ''), h('th', { class: 'num', colspan: 3 }, 'Dedicação parcial'), h('th', { class: 'num', colspan: 3 }, 'Dedicação exclusiva'), h('th', { class: 'num', colspan: 2 }, 'Total')),
+      h('tr', null, h('th', null, 'Título'), h('th', { class: 'num' }, 'Pessoas'), h('th', { class: 'num' }, 'Valor (R$)'), h('th', { class: 'num' }, 'Horas'), h('th', { class: 'num' }, 'Pessoas'), h('th', { class: 'num' }, 'Valor (R$)'), h('th', { class: 'num' }, 'Horas'), h('th', { class: 'num' }, 'Valor (R$)'), h('th', { class: 'num' }, 'Horas'))),
+      h('tbody', null, linhasRH), h('tfoot', null, h('tr', null, h('td', { colspan: 7 }, `Apoio técnico (${ap.length})`), h('td', { class: 'num' }, money(sum(ap, 'valor'))), h('td', { class: 'num' }, ap.reduce((s, p) => s + (+p.horas || 0), 0)))))),
+    h('h4', { style: 'margin-top:22px' }, 'Itens de dispêndio'),
+    h('table', null, h('tbody', null, it.map(([l, v, c]) => h('tr', null, h('td', { class: c || null }, l), h('td', { class: 'num' }, v == null ? '' : R(v))))), h('tfoot', null, h('tr', null, h('td', null, 'Total geral'), h('td', { class: 'num' }, R(total))))));
+}
+
+/* ============ TELAS ============ */
+const cur = () => S.projetos.find(p => p.id === S.ui.proj);
+function go(step, proj, tab) { S.ui.step = step; S.ui.proj = proj || null; if (tab) S.ui.tab = tab; save(); render(); window.scrollTo(0, 0); }
+function footNav() { const i = STEPS.findIndex(s => s.id === S.ui.step); return h('div', { class: 'foot' }, i > 0 ? h('button', { class: 'btn', onclick: () => go(STEPS[i - 1].id) }, 'Voltar: ' + STEPS[i - 1].nome) : h('span'), i < STEPS.length - 1 ? h('button', { class: 'btn pri', onclick: () => go(STEPS[i + 1].id) }, 'Continuar: ' + STEPS[i + 1].nome) : null); }
+function head(s) { return [h('span', { class: 'filete' }), h('h1', null, s.nome), s.sec && h('p', { class: 'lead', style: 'margin-bottom:0' }, `${s.sec}. ${s.lead || ''}`), !s.sec && s.lead && h('p', { class: 'lead', style: 'margin-bottom:0' }, s.lead), s.quem && h('span', { class: 'who' }, 'Quem costuma preencher: ' + s.quem)]; }
+
+function vInicio() {
+  const i = phaseNow();
+  return h('div', { class: 'wrap' },
+    h('span', { class: 'filete' }), h('h1', null, 'Sua empresa investe em inovação. Vamos transformar isso em economia de imposto.'),
+    h('p', { class: 'lead' }, `Este formulário reúne tudo o que o Ministério da Ciência, Tecnologia e Inovação (MCTI) pede no FORMP&D, o relatório anual da Lei do Bem. Você preenche aqui, no seu ritmo, e o IBLT revisa, ajusta e transmite ao governo.`),
+    h('section', { class: 'block' }, h('h3', null, 'O que é a Lei do Bem, em três frases'),
+      h('p', { style: 'margin-top:10px' }, 'Empresas do Lucro Real que fazem pesquisa e desenvolvimento podem abater do lucro tributável um valor extra de 60% a 80% do que gastaram com esses projetos. Na prática, cada R$ 100 investidos em P&D devolvem cerca de R$ 20 em imposto que deixa de ser pago. Não há aprovação prévia: a empresa usa o benefício na apuração do imposto e depois presta contas ao MCTI.'),
+      h('div', { class: 'rule' }, 'É P&D quando existe novidade tecnológica, uma barreira técnica a vencer e um método para vencê-la.'),
+      h('div', { class: 'two' }, h('div', { class: 'yes' }, h('h4', null, 'Costuma entrar'), h('ul', null, ['Produto, processo ou serviço novo ou muito melhorado para a empresa', 'Protótipos, plantas-piloto, testes e validações', 'Software com desafio técnico real (algoritmo, arquitetura, desempenho)', 'Adaptação de tecnologia que exigiu testes e redesenho', 'Projetos que deram errado, se houve experimento e aprendizado'].map(x => h('li', null, x)))),
+        h('div', { class: 'no' }, h('h4', null, 'Não entra'), h('ul', null, ['Implantação de ERP, CRM ou BI, migração e correção de bugs', 'Rotina de produção, manutenção e controle de qualidade', 'Pesquisa de mercado, marketing e design sem ganho técnico', 'Compra de tecnologia pronta, sem desenvolvimento', 'Treinamentos administrativos'].map(x => h('li', null, x)))))),
+    h('section', { class: 'block' }, h('h3', null, 'O calendário e onde estamos'),
+      h('p', { class: 'bi' }, `O trabalho se refere aos projetos executados em ${AB}. A linha no topo da página mostra sempre a fase atual.`),
+      h('ol', { class: 'phases' }, PH.map((p, k) => h('li', { class: k < i ? 'done' : k === i ? 'now' : '' }, h('h4', null, p.nome, k === i && h('span', { class: 'here' }, 'estamos aqui')),
+        h('div', { class: 'when' }, k === 4 ? `A partir de setembro de ${Y}` : `${D(p.ini).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })} a ${D(p.fim).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}`),
+        h('dl', null, h('dt', null, 'O que acontece'), h('dd', null, p.oque), h('dt', null, 'O que você faz'), h('dd', null, p.voce), h('dt', null, 'O que o IBLT faz'), h('dd', null, p.iblt))))),
+      h('div', { class: 'dead' }, h('div', null, h('b', null, `31/07/${Y}`), 'Meta do IBLT para o envio', h('br'), h('small', null, 'Mesma época da entrega da ECF, para os valores saírem conciliados.')),
+        h('div', null, h('b', null, `31/08/${Y}`), 'Prazo de referência do MCTI', h('br'), h('small', null, 'Data da portaria vigente. O MCTI pode alterá-la; o IBLT acompanha.')),
+        h('div', null, h('b', null, '5 anos'), 'Guarda dos documentos', h('br'), h('small', null, 'A Receita Federal pode pedir as comprovações nesse período.')))),
+    h('section', { class: 'block' }, h('h3', null, 'Como preencher'),
+      h('ul', { style: 'margin:12px 0 0;padding-left:20px;max-width:72ch' }, [
+        'Não precisa fazer tudo de uma vez. O rascunho fica salvo neste navegador e você volta quando quiser.',
+        'Cada etapa indica quem costuma ter a informação (contabilidade, RH, equipe técnica). Para dividir o trabalho, use "Salvar rascunho em arquivo" e passe o arquivo ao colega.',
+        'As etapas seguem a mesma ordem e os mesmos nomes de campo do FORMP&D, o sistema do MCTI. O que é controle do IBLT está avisado na tela.', 'Cadastre um projeto por vez, quantos forem necessários. Cada projeto tem cinco abas.', 'Os anexos dos projetos precisam estar em PDF, com até 10 MB cada, como exige o sistema.',
+        'Os campos de texto têm o mesmo limite de caracteres do sistema do MCTI. O contador avisa quando estiver perto.',
+        'O círculo com interrogação ao lado de cada pergunta explica o que responder. "Como escrever este campo" traz o roteiro que o avaliador espera.',
+        'Pode enviar em partes. Na última etapa você vê o que falta e manda o que já tem.'].map(x => h('li', { style: 'margin-bottom:7px' }, x))),
+      h('p', { style: 'margin-top:14px' }, h('strong', null, 'Tenha à mão: '), 'cartão CNPJ, receita bruta e líquida do ano, número de empregados, lista de projetos, folha da equipe técnica com horas por projeto, contratos e notas de terceiros, notas de equipamentos e certidões.')),
+    h('div', { class: 'foot' }, h('span'), h('button', { class: 'btn pri', onclick: () => go('empresa') }, 'Começar pela empresa')),
+    h('p', { class: 'legal' }, 'Este é um formulário de coleta do IBLT (Instituto Brasileiro de Liderança Tecnológica). Os campos seguem o Guia do Usuário do FORMP&D v1.1 (2026), as Orientações de Preenchimento do FORMP&D 2026 e o Guia da Lei do Bem do MCTI. Não é o sistema oficial do governo: a transmissão ao MCTI é feita no FORMP&D (formpd.mcti.gov.br), com o acesso liberado pelo representante legal da empresa.'));
+}
+function vStep(s) { return h('div', { class: 'wrap' }, head(s), blocksUI(s.blocks, s.obj()), footNav()); }
+function vProjetos() {
+  const p = cur();
+  if (!p) return h('div', { class: 'wrap' }, h('span', { class: 'filete' }), h('h1', null, 'Programa e atividades de PD&I'),
+    h('p', { class: 'lead' }, 'É o coração do FORMP&D. Cadastre cada projeto separadamente. Comece só pelo título, se preferir, e complete depois.'),
+    S.projetos.length ? S.projetos.map((x, i) => { const [d, t] = prog(projBlocks(), x), pc = Math.round(d / t * 100);
+      const rm = h('button', { class: 'btn sm ghost danger', onclick: () => { if (rm.dataset.c) { S.projetos.splice(i, 1); save(); render(); } else { rm.dataset.c = 1; rm.textContent = 'Confirmar exclusão'; setTimeout(() => { delete rm.dataset.c; rm.textContent = 'Excluir'; }, 3000); } } }, 'Excluir');
+      return h('div', { class: 'pcard' }, h('div', null, h('h3', null, x.titulo || `Projeto ${i + 1} (sem título)`), h('div', { class: 'meta' }, `${d} de ${t} itens obrigatórios preenchidos`), h('div', { class: 'bar' }, h('i', { style: `width:${pc}%` }))),
+        h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end' }, rm, h('button', { class: 'btn pri sm', onclick: () => go('projetos', x.id, 'id') }, pc ? 'Continuar preenchendo' : 'Preencher'))); })
+      : h('div', { class: 'empty', style: 'padding:28px' }, 'Nenhum projeto cadastrado. Um projeto é um esforço com objetivo técnico definido, por exemplo o desenvolvimento de um produto ou de um novo processo.'),
+    h('div', { style: 'margin-top:16px' }, h('button', { class: 'btn pri', onclick: () => { const n = { id: uid(), rh: [], mat: [] }; S.projetos.push(n); go('projetos', n.id, 'id'); } }, '+ Adicionar projeto')),
+    footNav());
+  const tab = P_TABS.find(t => t.id === S.ui.tab) || P_TABS[0], ti = P_TABS.indexOf(tab);
+  return h('div', { class: 'wrap' }, h('button', { class: 'btn sm ghost', onclick: () => go('projetos') }, 'Voltar à lista de projetos'),
+    h('h1', { style: 'margin-top:10px' }, p.titulo || 'Novo projeto'),
+    h('div', { class: 'tabs', role: 'tablist' }, P_TABS.map(t => { const [d, tt] = prog(t.blocks, p); return h('button', { role: 'tab', 'aria-selected': t === tab, class: t === tab ? 'on' : '', onclick: () => { S.ui.tab = t.id; save(); render(); } }, t.nome, h('small', { class: d === tt ? 'ok' : '' }, d === tt ? 'ok' : `${d}/${tt}`)); })),
+    h('span', { class: 'who', style: 'margin-top:16px' }, 'Quem costuma preencher: ' + tab.quem),
+    blocksUI(tab.blocks, p),
+    h('div', { class: 'foot' }, ti > 0 ? h('button', { class: 'btn', onclick: () => go('projetos', p.id, P_TABS[ti - 1].id) }, 'Voltar: ' + P_TABS[ti - 1].nome) : h('button', { class: 'btn', onclick: () => go('projetos') }, 'Lista de projetos'),
+      ti < P_TABS.length - 1 ? h('button', { class: 'btn pri', onclick: () => go('projetos', p.id, P_TABS[ti + 1].id) }, 'Continuar: ' + P_TABS[ti + 1].nome) : h('button', { class: 'btn pri', onclick: () => go('projetos') }, 'Concluir este projeto')));
+}
+function allMissing() { let m = []; STEPS.forEach(s => { if (s.blocks) m = m.concat(missing(s.blocks, s.obj(), s.nome)); }); if (!S.projetos.length) m.push('Programa e atividades de PD&I > cadastre pelo menos um projeto'); S.projetos.forEach((p, i) => { m = m.concat(missing(projBlocks(), p, p.titulo || `Projeto ${i + 1}`)); }); return m; }
+function vEnvio() {
+  if (S.ui.enviado) return h('div', { class: 'wrap' }, h('span', { class: 'filete' }), h('h1', null, 'Dados enviados ao IBLT'), h('p', { class: 'lead' }, `Protocolo ${S.ui.enviado}. Guarde este número.`),
+    h('section', { class: 'block' }, h('h3', null, 'O que acontece agora'), h('ol', { style: 'margin:12px 0 0;padding-left:20px' }, ['O IBLT confere os dados e os anexos em até 5 dias úteis.', 'Você recebe por e-mail a lista de ajustes e de documentos que ainda faltam.', 'A equipe técnica é chamada para as entrevistas de cada projeto.', 'Você pode voltar aqui, completar e enviar de novo. Cada envio gera um novo protocolo.'].map(x => h('li', { style: 'margin-bottom:6px' }, x)))),
+    h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: () => { delete S.ui.enviado; save(); render(); } }, 'Voltar à revisão'), h('button', { class: 'btn', onclick: imprimir }, 'Imprimir ou salvar em PDF')));
+  const miss = allMissing(), d = S.decl;
+  const rows = STEPS.filter(s => stepProg(s)).map(s => { const [a, b] = stepProg(s); return h('tr', null, h('td', null, s.nome), h('td', null, b === 0 ? 'Opcional' : a === b ? h('span', { style: 'color:var(--ok);font-weight:700' }, 'Completo') : `${a} de ${b}`), h('td', { class: 'num' }, h('button', { class: 'btn sm', onclick: () => go(s.id) }, a === b ? 'Rever' : 'Completar'))); });
+  const decl = (k, t) => h('label', { class: 'opt', style: 'margin-top:8px' }, h('input', { type: 'checkbox', checked: !!d[k], onchange: e => { d[k] = e.target.checked; save(); render(); } }), h('span', { class: 'bx' }), h('span', null, t));
+  const pode = d.verdade && d.lgpd;
+  return h('div', { class: 'wrap' }, h('span', { class: 'filete' }), h('h1', null, 'Revisão e envio'), h('p', { class: 'lead' }, 'Confira o que está pronto e o que falta. Você pode enviar agora, mesmo incompleto, e complementar depois.'),
+    h('section', { class: 'block' }, h('h3', null, 'Situação de cada etapa'), h('table', null, h('tbody', null, rows)),
+      S.projetos.length ? [h('h4', { style: 'margin-top:20px' }, 'Projetos'), h('table', null, h('tbody', null, S.projetos.map((p, i) => { const [a, b] = prog(projBlocks(), p); return h('tr', null, h('td', null, p.titulo || `Projeto ${i + 1}`), h('td', null, a === b ? h('span', { style: 'color:var(--ok);font-weight:700' }, 'Completo') : `${a} de ${b}`), h('td', { class: 'num' }, h('button', { class: 'btn sm', onclick: () => go('projetos', p.id, 'id') }, 'Abrir'))); })))] : null),
+    relatorio(),
+    h('section', { class: 'block' }, h('h3', null, miss.length ? `Faltam ${miss.length} itens obrigatórios` : 'Tudo preenchido'), miss.length ? [h('ul', { class: 'pend' }, miss.slice(0, 40).map(x => h('li', null, x))), miss.length > 40 && h('p', { class: 'hint' }, `e mais ${miss.length - 40}.`)] : h('p', { class: 'bi' }, 'Todos os itens obrigatórios estão preenchidos.')),
+    h('section', { class: 'block' }, h('h3', null, 'Declarações'),
+      decl('verdade', 'Declaro que as informações são verdadeiras e correspondem às atividades e aos gastos efetivamente realizados pela empresa no ano-base.'),
+      decl('lgpd', 'Autorizo o IBLT a tratar os dados deste formulário, inclusive dados pessoais de colaboradores (nome, CPF, titulação e remuneração), somente para preparar o FORMP&D e a documentação da Lei do Bem, nos termos da LGPD.'),
+      h('input', { class: 'hp', type: 'text', tabindex: -1, autocomplete: 'off', 'aria-hidden': 'true', id: 'hp' }),
+      h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-top:20px' },
+        h('button', { class: 'btn pri', id: 'bSend', disabled: !pode, onclick: enviar }, miss.length ? 'Enviar o que já preenchi ao IBLT' : 'Enviar ao IBLT'),
+        h('button', { class: 'btn', onclick: imprimir }, 'Imprimir ou salvar em PDF')),
+      !pode && h('p', { class: 'hint' }, 'Marque as duas declarações para liberar o envio.'),
+      h('p', { class: 'hint', id: 'sendmsg', 'aria-live': 'polite' })),
+    h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: () => go('docs') }, 'Voltar: Documentos'), h('span')));
+}
+
+/* ============ NAVEGAÇÃO ============ */
+function renderNav() {
+  $('#nav').replaceChildren(...STEPS.map((s, i) => { const pg = stepProg(s), ok = pg && pg[1] > 0 && pg[0] === pg[1];
+    return h('button', { class: 'navb' + (S.ui.step === s.id ? ' on' : '') + (ok ? ' ok' : ''), 'aria-current': S.ui.step === s.id ? 'step' : null, onclick: () => go(s.id) },
+      h('span', { class: 'n' }, ok ? '✓' : i + 1), h('span', { class: 't' }, s.nome, s.sec && h('small', null, s.sec)), pg && !ok && pg[1] ? h('small', null, `${pg[0]}/${pg[1]}`) : h('small')); }));
+}
+function render() {
+  const y = window.scrollY, s = STEPS.find(x => x.id === S.ui.step) || STEPS[0];
+  $('#main').replaceChildren(s.id === 'inicio' ? vInicio() : s.id === 'projetos' ? vProjetos() : s.id === 'envio' ? vEnvio() : vStep(s));
+  renderNav(); window.scrollTo(0, y);
+}
+let tt; function toast(m) { document.querySelectorAll('.toast').forEach(x => x.remove()); document.body.append(h('div', { class: 'toast', role: 'status' }, m)); clearTimeout(tt); tt = setTimeout(() => document.querySelectorAll('.toast').forEach(x => x.remove()), 5000); }
+function dl(name, data, type) { const a = h('a', { href: URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })), download: name }); document.body.append(a); a.click(); a.remove(); }
+
+/* ============ IMPRESSÃO ============ */
+function optL(f, v, obj) { const o = (f.t === 'projsel' ? S.projetos.map(p => [p.id, p.titulo || 'Projeto sem título']) : (typeof f.opts === 'function' ? f.opts(obj) : f.opts) || []).find(x => x[0] === v); return o ? o[1] : v; }
+function dump(blocks, o) { const out = []; for (const b of blocks) { if (b.show && !b.show(o)) continue; const dlx = h('dl'); const subs = [];
+  for (const f of b.fields) { if (f.t === 'note' || f.t === 'custom' || (f.show && !f.show(o))) continue;
+    if (f.t === 'list') { (o[f.k] || []).forEach((it, i) => subs.push(h('div', { class: 'sub' }, h('h4', null, `${f.l} ${i + 1}`), dump([{ title: '', fields: f.fields }], it)))); continue; }
+    let v = o[f.k]; if (f.t === 'file') v = (v || []).map(x => x.name).join('; '); else if (f.t === 'kw') v = (v || []).filter(Boolean).join('; '); else if (Array.isArray(v)) v = v.map(x => optL(f, x, o)).join('; '); else if (f.opts) v = optL(f, v, o);
+    dlx.append(h('dt', null, f.l), h('dd', null, v ? String(v) : 'Não informado')); }
+  out.push(b.title ? h('h3', null, b.title) : null, dlx, ...subs); } return out; }
+function imprimir() {
+  $('#print').replaceChildren(h('h1', null, `Coleta Lei do Bem, ano-base ${AB}`), h('p', null, `${S.empresa.razao || ''} ${S.empresa.cnpj || ''}. Gerado em ${dBR(new Date())}.`),
+    h('h2', null, STEPS[1].nome), ...dump(B_EMP, S.empresa),
+    ...S.projetos.flatMap((p, i) => [h('h2', null, `Projeto ${i + 1}: ${p.titulo || 'sem título'}`), ...dump(projBlocks(), p)]),
+    ...STEPS.slice(3).filter(s => s.blocks).flatMap(s => [h('h2', null, s.nome), ...dump(s.blocks, s.obj())]));
+  window.print();
+}
+
+/* ============ ENVIO ============ */
+function refs(o, out = []) { if (Array.isArray(o)) o.forEach(x => refs(x, out)); else if (o && typeof o === 'object') { if (o.fid && o.name) out.push(o); else Object.values(o).forEach(x => refs(x, out)); } return out; }
+const safe = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\-]+/g, '_').slice(-80);
+function loadJS(src) { return new Promise((r, j) => { const s = h('script', { src }); s.onload = r; s.onerror = j; document.head.append(s); }); }
+async function enviar() {
+  const msg = t => { const m = $('#sendmsg'); if (m) m.textContent = t; }, btn = $('#bSend');
+  if ($('#hp') && $('#hp').value) return;
+  try { const last = +localStorage.getItem(KEY + '-t') || 0; if (Date.now() - last < 60000) return toast('Aguarde um minuto entre um envio e outro.'); } catch (e) {}
+  btn.disabled = true;
+  const id = (crypto.randomUUID ? crypto.randomUUID() : uid() + uid()), proto = `LDB-${AB}-${id.slice(0, 8).toUpperCase()}`;
+  const dados = JSON.parse(JSON.stringify(S)); delete dados.ui; dados.protocolo = proto; dados.enviadoEm = new Date().toISOString(); dados.pendencias = allMissing();
+  const fl = refs(dados), tem = fl.filter(x => FILES[x.fid]);
+  try {
+    if (CFG.googleUrl) {
+      const post = async body => { const r = await fetch(CFG.googleUrl, { method: 'POST', body: JSON.stringify(body) }); const j = await r.json(); if (!j.ok) throw new Error(j.erro || 'o servidor recusou o envio'); return j; };
+      const b64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('não foi possível ler ' + f.name)); r.readAsDataURL(f); });
+      const empresa = S.empresa.razao || '';
+      for (let i = 0; i < tem.length; i++) { const x = tem[i], f = FILES[x.fid]; msg(`Enviando anexo ${i + 1} de ${tem.length}: ${x.name}`);
+        const j = await post({ acao: 'arquivo', protocolo: proto, empresa, nome: x.name, mime: f.type, b64: await b64(f) }); x.url = j.url; }
+      msg('Enviando os dados');
+      await post({ acao: 'dados', protocolo: proto, empresa, anoBase: AB, anexos: tem.length, dados });
+    } else {
+      msg('Montando o pacote de envio');
+      const nome = `lei-do-bem-${AB}-${safe(S.empresa.razao || 'empresa')}`;
+      try { if (!window.JSZip) await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'); const z = new JSZip(); tem.forEach(x => { x.path = `anexos/${x.fid}-${safe(x.name)}`; z.file(x.path, FILES[x.fid]); }); z.file('dados.json', JSON.stringify(dados, null, 2)); dl(nome + '.zip', await z.generateAsync({ type: 'blob' })); }
+      catch (e) { dl(nome + '.json', JSON.stringify(dados, null, 2), 'application/json'); }
+      toast(`O pacote foi baixado. Envie o arquivo para ${CFG.emailIBLT} informando o protocolo ${proto}.`);
+    }
+    try { localStorage.setItem(KEY + '-t', Date.now()); } catch (e) {}
+    S.ui.enviado = proto; save(); render(); window.scrollTo(0, 0);
+  } catch (e) { msg(`Não foi possível enviar: ${e.message}. Seus dados continuam salvos neste navegador. Tente de novo ou use "Salvar rascunho em arquivo" e mande para ${CFG.emailIBLT}.`); btn.disabled = false; }
+}
+
+/* ============ INÍCIO ============ */
+$('#bExp').onclick = () => dl(`rascunho-lei-do-bem-${AB}.json`, JSON.stringify(S), 'application/json');
+$('#bImp').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); if (!j.empresa || !Array.isArray(j.projetos)) throw 0; S = Object.assign(S, j); save(); render(); toast('Rascunho carregado. Os anexos precisam ser selecionados de novo neste computador.'); } catch (x) { toast('Este arquivo não é um rascunho válido deste formulário.'); } }; r.readAsText(f); e.target.value = ''; };
+(async () => { load(); await DB.open(); await DB.all(); renderRail(); render(); })();
+</script>
+</body>
+</html>
