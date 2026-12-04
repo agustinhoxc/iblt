@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- IBLT - Lei do Bem. Arquivo único e independente: não precisa de site.css nem site.js. Todos os links são absolutos, então funciona em qualquer pasta do site. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -13,10 +14,278 @@
 <meta property="og:description" content="Sua empresa investe em pesquisa e desenvolvimento? A Lei do Bem devolve parte desse gasto em imposto. O IBLT cuida do enquadramento à prestação de contas ao MCTI.">
 <meta property="og:url" content="https://iblt.com.br/lei-do-bem.html">
 <meta name="theme-color" content="#0A1E30">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css">
+<link rel="icon" href="https://iblt.com.br/favicon.svg" type="image/svg+xml">
 <style>
-/* Só o que esta página tem de próprio. O restante vem de site.css. */
+/* ============================================================================
+   IBLT — FOLHA DE ESTILO ÚNICA DO SITE INSTITUCIONAL
+   Usada por: index, sobre, servicos, servico, casos, caso, diagnosticos, contato.
+   Cores da marca (Grafo Austral): petróleo, profundo, tecnológico e ouro-fosco.
+   ============================================================================ */
+:root{
+  --profundo:#0A1E30;
+  --petroleo:#10454F;
+  --tecnologico:#2E6E7E;
+  --ciano:#4AA3B8;
+  --ouro:#B39A68;
+  --ouro-escuro:#8C7444;
+  --tinta:#14212B;
+  --texto:#3D4B57;
+  --neblina:#6B7985;
+  --linha:#DCE3E7;
+  --papel:#FFFFFF;
+  --bruma:#F2F5F6;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:Arial,"Helvetica Neue",Helvetica,sans-serif;
+  --largura:1160px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--papel);color:var(--texto);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%;display:block}
+a{color:var(--tecnologico);text-decoration:none}
+a:hover{color:var(--petroleo)}
+h1,h2,h3,h4{font-family:var(--serif);color:var(--tinta);font-weight:700;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(2.1rem,4.4vw,3.35rem)}
+h2{font-size:clamp(1.65rem,3vw,2.3rem)}
+h3{font-size:1.22rem}
+p{max-width:68ch}
+ul{list-style:none}
+:focus-visible{outline:3px solid var(--ciano);outline-offset:3px;border-radius:2px}
+::selection{background:var(--petroleo);color:#fff}
+
+.wrap{max-width:var(--largura);margin:0 auto;padding:0 24px}
+.pular{position:absolute;left:-9999px;top:0;background:var(--ouro);color:var(--profundo);padding:10px 16px;z-index:100;font-weight:700}
+.pular:focus{left:12px;top:12px}
+
+/* ---------- BOTÕES ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--sans);font-size:.98rem;font-weight:700;line-height:1.2;padding:14px 24px;border-radius:4px;border:2px solid transparent;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.btn svg{width:19px;height:19px;fill:currentColor;flex:none}
+.btn-petroleo{background:var(--petroleo);color:#fff}
+.btn-petroleo:hover{background:var(--profundo);color:#fff}
+.btn-ouro{background:var(--ouro);color:var(--profundo)}
+.btn-ouro:hover{background:#C7AF7E;color:var(--profundo)}
+.btn-linha{border-color:var(--petroleo);color:var(--petroleo);background:transparent}
+.btn-linha:hover{background:var(--petroleo);color:#fff}
+.btn-linha-clara{border-color:rgba(255,255,255,.5);color:#fff;background:transparent}
+.btn-linha-clara:hover{border-color:#fff;background:#fff;color:var(--profundo)}
+.link-seta{font-weight:700;color:var(--petroleo);border-bottom:2px solid var(--ouro);padding-bottom:2px}
+.link-seta:hover{color:var(--tecnologico)}
+
+/* ---------- BARRA SUPERIOR + CABEÇALHO ---------- */
+.topo-barra{background:var(--profundo);color:#C9D3DA;font-size:.82rem}
+.topo-barra .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:38px}
+.topo-barra a{color:#C9D3DA}
+.topo-barra a:hover{color:#fff}
+.topo-redes{display:flex;gap:18px;align-items:center}
+.topo-redes a{display:inline-flex;align-items:center;gap:7px}
+.topo-redes svg{width:15px;height:15px;fill:currentColor}
+
+#site-header{min-height:118px}
+.cabecalho{background:#fff;border-bottom:1px solid var(--linha);position:sticky;top:0;z-index:50}
+.cabecalho .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:80px}
+.marca{display:flex;align-items:center;gap:12px;color:var(--petroleo)}
+.marca svg{width:44px;height:44px;flex:none}
+.marca-nome{font-family:var(--serif);font-size:1.5rem;font-weight:700;letter-spacing:.06em;color:var(--profundo);line-height:1}
+.marca-sub{display:block;font-family:var(--sans);font-size:.66rem;font-weight:400;letter-spacing:.02em;color:var(--neblina);margin-top:5px;line-height:1.2}
+.menu{display:flex;align-items:center;gap:6px}
+.menu a{font-size:.95rem;font-weight:700;color:var(--tinta);padding:10px 14px;border-bottom:3px solid transparent}
+.menu a:hover{color:var(--tecnologico)}
+.menu a[aria-current="page"]{color:var(--petroleo);border-bottom-color:var(--ouro)}
+.menu .btn{margin-left:10px;padding:11px 18px;font-size:.9rem;border-bottom:2px solid transparent;color:#fff}
+.menu-botao{display:none;background:none;border:1px solid var(--linha);border-radius:4px;width:46px;height:46px;cursor:pointer;color:var(--petroleo)}
+.menu-botao svg{width:22px;height:22px;margin:auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+
+@media(max-width:980px){
+  #site-header{min-height:108px}
+  .cabecalho .wrap{height:70px}
+  .menu-botao{display:block}
+  .menu{display:none;position:absolute;left:0;right:0;top:70px;background:#fff;border-bottom:1px solid var(--linha);flex-direction:column;align-items:stretch;gap:0;padding:8px 24px 20px;box-shadow:0 18px 30px rgba(10,30,48,.12)}
+  .menu.aberto{display:flex}
+  .menu a{padding:14px 4px;border-bottom:1px solid var(--linha)}
+  .menu a[aria-current="page"]{border-bottom-color:var(--ouro)}
+  .menu .btn{margin:16px 0 0}
+  .topo-barra .so-largo{display:none}
+}
+
+/* ---------- HERO DA HOME ---------- */
+.hero{background:var(--profundo);color:#D5DEE4;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,var(--profundo) 0%,var(--profundo) 38%,var(--petroleo) 100%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-top:84px;padding-bottom:92px}
+.hero h1{color:#fff}
+.hero-sub{font-size:1.13rem;margin:24px 0 34px;max-width:54ch;color:#D5DEE4}
+.hero-acoes{display:flex;flex-wrap:wrap;gap:14px}
+.hero-arte{color:#fff;justify-self:center;width:min(100%,430px)}
+.hero-arte .estrelas circle{fill:#fff;opacity:.28}
+.hero-arte .eixo{stroke:var(--ouro);stroke-dasharray:140;stroke-dashoffset:140;animation:tracar 1.5s ease-out .25s forwards}
+.hero-arte .eixo.fino{animation-delay:1.1s}
+.hero-arte .no{opacity:0;animation:acender .6s ease-out forwards}
+.hero-arte .no:nth-of-type(1){animation-delay:.2s}
+.hero-arte .no:nth-of-type(2){animation-delay:.5s}
+.hero-arte .no:nth-of-type(3){animation-delay:.8s}
+.hero-arte .no:nth-of-type(4){animation-delay:1.1s}
+.hero-arte .no:nth-of-type(5){animation-delay:1.5s}
+.hero-arte text{font-family:var(--sans);font-size:3.6px;fill:#AFC0CB;letter-spacing:.08em}
+@keyframes tracar{to{stroke-dashoffset:0}}
+@keyframes acender{to{opacity:1}}
+@media(max-width:860px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:56px;padding-bottom:60px}
+  .hero-arte{width:240px;order:-1;justify-self:start}
+}
+
+/* faixa de fontes de fomento */
+.fontes{background:var(--petroleo);color:#fff}
+.fontes .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 34px;padding-top:20px;padding-bottom:20px}
+.fontes span{font-size:.86rem;color:#B9CCD2}
+.fontes ul{display:flex;flex-wrap:wrap;gap:8px 30px}
+.fontes li{font-family:var(--serif);font-weight:700;font-size:1.05rem;letter-spacing:.05em}
+
+/* ---------- CABEÇALHO DE PÁGINA INTERNA ---------- */
+.pagina-topo{background:var(--profundo);color:#D5DEE4;position:relative;overflow:hidden}
+.pagina-topo::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,var(--profundo) 30%,var(--petroleo) 100%)}
+.pagina-topo .wrap{position:relative;padding-top:54px;padding-bottom:58px}
+.pagina-topo h1{color:#fff;font-size:clamp(1.9rem,3.8vw,2.8rem);max-width:22ch}
+.pagina-topo p{margin-top:16px;font-size:1.08rem;max-width:60ch}
+.pagina-topo .marca-dagua{position:absolute;right:-30px;top:50%;transform:translateY(-50%);width:300px;color:#fff;opacity:.08;pointer-events:none}
+.trilha{font-size:.85rem;margin-bottom:18px;color:#AFC0CB}
+.trilha a{color:#AFC0CB;text-decoration:underline;text-underline-offset:3px}
+.trilha a:hover{color:#fff}
+
+/* ---------- SEÇÕES ---------- */
+.secao{padding:84px 0}
+.secao.bruma{background:var(--bruma)}
+.secao.escura{background:var(--profundo);color:#D5DEE4}
+.secao.escura h2,.secao.escura h3{color:#fff}
+.secao-topo{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:42px}
+.secao-topo h2{max-width:22ch}
+.secao-topo p{margin-top:14px;max-width:60ch}
+.filete{display:block;width:56px;height:3px;background:var(--ouro);margin-bottom:20px}
+@media(max-width:700px){.secao{padding:60px 0}}
+
+.duas-colunas{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.duas-colunas p+p{margin-top:16px}
+@media(max-width:860px){.duas-colunas{grid-template-columns:1fr;gap:30px}}
+
+.prosa p+p,.prosa p+ul,.prosa ul+p,.prosa h3+p,.prosa h2+p{margin-top:16px}
+.prosa h2{margin-top:44px;font-size:1.55rem}
+.prosa h2:first-child{margin-top:0}
+.prosa h3{margin-top:30px}
+.lista-marcada li{position:relative;padding-left:26px;margin-top:11px;max-width:66ch}
+.lista-marcada li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--ouro)}
+
+/* ---------- GRADES DE CARTÕES (serviços, casos, diagnósticos) ---------- */
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:980px){.grade{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grade{grid-template-columns:1fr}}
+
+.cartao{display:flex;flex-direction:column;background:#fff;border:1px solid var(--linha);border-top:4px solid var(--petroleo);border-radius:4px;padding:28px 26px 24px;color:var(--texto);transition:border-color .18s,box-shadow .18s,transform .18s}
+a.cartao:hover{border-top-color:var(--ouro);box-shadow:0 14px 34px rgba(10,30,48,.11);transform:translateY(-3px);color:var(--texto)}
+.cartao-icone{width:46px;height:46px;color:var(--tecnologico);margin-bottom:20px}
+.cartao-icone svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cartao-sigla{font-family:var(--serif);font-weight:700;font-size:1.15rem;color:var(--tecnologico);border:1px solid var(--linha);border-radius:4px;min-width:46px;height:46px;padding:0 8px;display:inline-grid;place-items:center;margin-bottom:18px;align-self:flex-start}
+.cartao-rotulo{font-size:.8rem;color:var(--neblina);margin-bottom:8px}
+.cartao h3{margin-bottom:10px}
+.cartao p{font-size:.96rem}
+.cartao .cartao-ir{margin-top:auto;padding-top:20px;font-weight:700;font-size:.93rem;color:var(--petroleo)}
+a.cartao:hover .cartao-ir{color:var(--ouro-escuro)}
+.cartao.em-breve{border-top-color:var(--linha);background:var(--bruma)}
+
+/* cartão de caso */
+.cartao-caso{padding:0;overflow:hidden}
+.cartao-caso .caso-corpo{padding:26px 26px 20px}
+.cartao-caso .caso-valor{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 26px;background:var(--bruma);border-top:1px solid var(--linha)}
+.caso-valor span{font-size:.82rem;color:var(--neblina)}
+.caso-valor b{font-family:var(--serif);font-size:1.45rem;color:var(--petroleo)}
+
+.vazio{border:1px dashed var(--linha);border-radius:4px;padding:34px;background:var(--bruma);grid-column:1/-1}
+
+/* ---------- TRÍPLICE HÉLICE ---------- */
+.helice{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.16)}
+.helice div{padding:30px 30px 6px 0}
+.helice div+div{padding-left:30px;border-left:1px solid rgba(255,255,255,.16)}
+.helice h3{color:var(--ouro);margin-bottom:10px}
+.helice p{font-size:.98rem}
+@media(max-width:760px){.helice{grid-template-columns:1fr}.helice div,.helice div+div{padding:24px 0;border-left:0;border-bottom:1px solid rgba(255,255,255,.16)}}
+
+/* ---------- NÚMEROS ---------- */
+.numeros{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.numeros b{display:block;font-family:var(--serif);font-size:clamp(1.9rem,3.6vw,2.7rem);color:var(--petroleo);line-height:1.1}
+.numeros span{display:block;font-size:.92rem;margin-top:8px;max-width:22ch}
+@media(max-width:760px){.numeros{grid-template-columns:1fr 1fr}}
+
+/* ---------- FAIXA DE CHAMADA ---------- */
+.faixa{background:var(--petroleo);color:#DCE7EA}
+.faixa .wrap{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;padding-top:54px;padding-bottom:54px}
+.faixa h2{color:#fff;font-size:clamp(1.45rem,2.6vw,1.95rem);max-width:24ch}
+.faixa p{margin-top:10px;max-width:56ch}
+.faixa.ouro{background:var(--bruma);color:var(--texto);border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.faixa.ouro h2{color:var(--tinta)}
+
+/* ---------- DETALHE (serviço / caso) ---------- */
+.detalhe{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:56px;align-items:start}
+.lateral{position:sticky;top:104px;border:1px solid var(--linha);border-top:4px solid var(--ouro);border-radius:4px;padding:26px;background:#fff}
+.lateral h3{margin-bottom:10px}
+.lateral p{font-size:.95rem;margin-bottom:18px}
+.lateral .btn{width:100%}
+.lateral .btn+.btn{margin-top:10px}
+.ficha{margin-top:26px;border-top:1px solid var(--linha)}
+.ficha div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--linha);font-size:.95rem}
+.ficha dt{color:var(--neblina)}
+.ficha dd{color:var(--tinta);font-weight:700;text-align:right}
+.etiquetas{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.etiquetas li{font-size:.84rem;border:1px solid var(--linha);border-radius:999px;padding:5px 13px;color:var(--petroleo);background:var(--bruma)}
+@media(max-width:900px){.detalhe{grid-template-columns:1fr;gap:36px}.lateral{position:static}}
+
+/* ---------- CONTATO ---------- */
+.contato-grade{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+@media(max-width:860px){.contato-grade{grid-template-columns:1fr;gap:40px}}
+.canais li{display:flex;gap:16px;align-items:flex-start;padding:20px 0;border-bottom:1px solid var(--linha)}
+.canais li:first-child{border-top:1px solid var(--linha)}
+.canais .ico{width:44px;height:44px;border-radius:4px;background:var(--bruma);color:var(--petroleo);display:grid;place-items:center;flex:none}
+.canais .ico svg{width:21px;height:21px;fill:currentColor}
+.canais b{display:block;color:var(--tinta);font-family:var(--serif);font-size:1.08rem}
+.canais a{word-break:break-word}
+.formulario{background:var(--bruma);border:1px solid var(--linha);border-radius:4px;padding:30px}
+.formulario h2{font-size:1.4rem;margin-bottom:8px}
+.formulario label{display:block;font-size:.9rem;font-weight:700;color:var(--tinta);margin:18px 0 6px}
+.formulario input,.formulario textarea,.formulario select{width:100%;font:inherit;font-size:1rem;color:var(--tinta);background:#fff;border:1px solid #C3CED4;border-radius:4px;padding:12px 13px}
+.formulario textarea{min-height:120px;resize:vertical}
+.formulario .btn{margin-top:22px;width:100%}
+.formulario small{display:block;margin-top:12px;color:var(--neblina);font-size:.82rem}
+
+/* ---------- RODAPÉ ---------- */
+.rodape{background:var(--profundo);color:#AFC0CB;font-size:.94rem}
+.rodape .wrap{padding-top:64px;padding-bottom:30px}
+.rodape-grade{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.1fr;gap:40px}
+.rodape .marca{color:#fff;margin-bottom:18px}
+.rodape .marca-nome{color:#fff}
+.rodape .marca-sub{color:#AFC0CB}
+.rodape h4{font-family:var(--sans);font-size:.95rem;color:#fff;margin-bottom:16px}
+.rodape li{margin-bottom:10px}
+.rodape a{color:#AFC0CB}
+.rodape a:hover{color:var(--ouro)}
+.rodape-redes{display:flex;gap:10px;margin-top:18px}
+.rodape-redes a{width:40px;height:40px;border:1px solid rgba(255,255,255,.22);border-radius:4px;display:grid;place-items:center;color:#fff}
+.rodape-redes a:hover{background:var(--ouro);border-color:var(--ouro);color:var(--profundo)}
+.rodape-redes svg{width:18px;height:18px;fill:currentColor}
+.rodape-fim{margin-top:46px;padding-top:22px;border-top:1px solid rgba(255,255,255,.14);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.84rem}
+@media(max-width:900px){.rodape-grade{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.rodape-grade{grid-template-columns:1fr}}
+
+/* ---------- WHATSAPP FLUTUANTE ---------- */
+.wa-flutuante{position:fixed;right:20px;bottom:20px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 26px rgba(10,30,48,.3)}
+.wa-flutuante svg{width:30px;height:30px;fill:#fff}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .hero-arte .eixo{stroke-dashoffset:0}
+  .hero-arte .no{opacity:1}
+}
+@media print{.topo-barra,.cabecalho,.wa-flutuante,.rodape,.faixa{display:none}}
+
+</style>
+<style>
+/* Estilos próprios desta página. */
 .ldb-regra{font-family:var(--serif);font-size:clamp(1.25rem,2.2vw,1.6rem);line-height:1.35;color:var(--tinta);border-left:4px solid var(--ouro);padding:6px 0 6px 22px;margin:26px 0 8px;max-width:30ch}
 .ldb-sim h3{color:#1E7B4B}.ldb-nao h3{color:#A8322A}
 .ldb-fases{list-style:none;margin:0;padding:0;counter-reset:fase;display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:3px solid var(--petroleo)}
@@ -42,27 +311,18 @@
 </head>
 <body data-pagina="servicos">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<div id="site-header">
-  <!-- Menu de reserva: o site.js substitui este bloco pelo cabeçalho completo -->
-  <nav class="wrap" aria-label="Principal" style="padding-top:18px;padding-bottom:18px;display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:700">
-    <a href="index.html">IBLT</a>
-    <a href="sobre.html">Sobre o IBLT</a>
-    <a href="servicos.html">Serviços</a>
-    <a href="casos.html">Casos de sucesso</a>
-    <a href="diagnosticos.html">Diagnósticos</a>
-    <a href="contato.html">Contato</a>
-  </nav>
-</div>
+<div class="topo-barra"><div class="wrap"><span class="so-largo">Consultoria em fomento à inovação, Belo Horizonte, MG</span><div class="topo-redes"><a href="https://www.linkedin.com/company/iblt" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.youtube.com/@praticandoainovacao" target="_blank" rel="noopener">YouTube</a><a href="https://wa.me/5531998675400?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20IBLT." target="_blank" rel="noopener">(31) 99867-5400</a></div></div></div>
+<div class="cabecalho"><div class="wrap"><a class="marca" href="https://iblt.com.br/" aria-label="IBLT, página inicial"><svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="60.5" y1="16" x2="66.5" y2="104" stroke-width="2.6"/><line x1="19.5" y1="56.8" x2="101.5" y2="43.2" stroke-width="2.6"/><line x1="66.5" y1="104" x2="77.2" y2="70.4" stroke-width="1.5"/><line x1="77.2" y1="70.4" x2="101.5" y2="43.2" stroke-width="1.5"/></g><g fill="currentColor"><circle cx="66.5" cy="104" r="6"/><circle cx="19.5" cy="56.8" r="5.2"/><circle cx="60.5" cy="16" r="4.7"/><circle cx="101.5" cy="43.2" r="4"/><circle cx="77.2" cy="70.4" r="3"/></g></svg><span><span class="marca-nome">IBLT</span><span class="marca-sub">Instituto Brasileiro de<br>Liderança Tecnológica</span></span></a><button class="menu-botao" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu-principal" aria-label="Principal"><a href="https://iblt.com.br/sobre.html">Sobre o IBLT</a><a href="https://iblt.com.br/servicos.html" aria-current="page">Serviços</a><a href="https://iblt.com.br/casos.html">Casos de sucesso</a><a href="https://iblt.com.br/diagnosticos.html">Diagnósticos</a><a href="https://iblt.com.br/contato.html">Contato</a><a class="btn btn-petroleo" href="https://wa.me/5531998675400?text=Ol%C3%A1%2C%20quero%20falar%20com%20um%20especialista%20do%20IBLT." target="_blank" rel="noopener">Fale conosco</a></nav></div></div>
 
 <main id="conteudo">
 <section class="pagina-topo">
   <div class="wrap">
     <svg class="marca-dagua" viewBox="0 0 120 120" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="60.5" y1="16" x2="66.5" y2="104" stroke-width="2"/><line x1="19.5" y1="56.8" x2="101.5" y2="43.2" stroke-width="2"/><line x1="66.5" y1="104" x2="77.2" y2="70.4" stroke-width="1.1"/><line x1="77.2" y1="70.4" x2="101.5" y2="43.2" stroke-width="1.1"/></g><g fill="currentColor"><circle cx="66.5" cy="104" r="5.4"/><circle cx="19.5" cy="56.8" r="4.7"/><circle cx="60.5" cy="16" r="4.2"/><circle cx="101.5" cy="43.2" r="3.6"/><circle cx="77.2" cy="70.4" r="2.6"/></g></svg>
-    <p class="trilha"><a href="index.html">Início</a> / <a href="servicos.html">Serviços</a> / Lei do Bem</p>
+    <p class="trilha"><a href="https://iblt.com.br/">Início</a> / <a href="https://iblt.com.br/servicos.html">Serviços</a> / Lei do Bem</p>
     <h1>Sua empresa já investe em inovação. Só não está recebendo de volta.</h1>
     <p>A Lei do Bem transforma gastos com pesquisa e desenvolvimento em redução de IRPJ e CSLL. O IBLT cuida do caminho inteiro, do enquadramento dos projetos à prestação de contas ao MCTI.</p>
     <p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:14px">
-      <a class="btn btn-ouro" data-wa="Olá, quero saber quanto minha empresa pode recuperar com a Lei do Bem." href="https://wa.me/5531998675400">Quero saber quanto minha empresa pode recuperar</a>
+      <a class="btn btn-ouro" href="https://wa.me/5531998675400?text=Ol%C3%A1%2C%20quero%20saber%20quanto%20minha%20empresa%20pode%20recuperar%20com%20a%20Lei%20do%20Bem." target="_blank" rel="noopener">Quero saber quanto minha empresa pode recuperar</a>
       <a class="btn btn-linha-clara" href="#cliente">Já sou cliente</a>
     </p>
   </div>
@@ -97,8 +357,8 @@
     <aside class="lateral">
       <h3>Descubra em 20 minutos</h3>
       <p>Uma conversa mostra se a sua empresa se enquadra e qual a ordem de grandeza do benefício. Sem custo e sem compromisso.</p>
-      <a class="btn btn-petroleo" data-wa="Olá, quero entender como minha empresa pode usar a Lei do Bem com o IBLT." href="https://wa.me/5531998675400">Conversar no WhatsApp</a>
-      <a class="btn btn-linha" href="lei-do-bem-coleta.html">Já sou cliente: preencher a coleta</a>
+      <a class="btn btn-petroleo" href="https://wa.me/5531998675400?text=Ol%C3%A1%2C%20quero%20entender%20como%20minha%20empresa%20pode%20usar%20a%20Lei%20do%20Bem%20com%20o%20IBLT." target="_blank" rel="noopener">Conversar no WhatsApp</a>
+      <a class="btn btn-linha" href="https://iblt.com.br/lei-do-bem-coleta.html">Já sou cliente: preencher a coleta</a>
       <dl class="ficha">
         <div><dt>Exclusão adicional</dt><dd>60% a 80%</dd></div>
         <div><dt>Aprovação prévia</dt><dd>Não exige</dd></div>
@@ -170,7 +430,7 @@
         <h2>Já é cliente do IBLT? Preencha a coleta de dados.</h2>
         <p>O formulário segue a mesma ordem e os mesmos campos do FORMP&amp;D, com explicações em cada pergunta. Você preenche no seu ritmo, cadastra quantos projetos precisar, anexa os documentos e envia. O rascunho fica salvo no seu navegador.</p>
       </div>
-      <a class="btn btn-petroleo" href="lei-do-bem-coleta.html">Abrir a coleta de dados</a>
+      <a class="btn btn-petroleo" href="https://iblt.com.br/lei-do-bem-coleta.html">Abrir a coleta de dados</a>
     </div>
   </div>
 </section>
@@ -193,7 +453,7 @@
       <ul class="etiquetas">
         <li>Lei 11.196/2005</li><li>Decreto 5.798/2006</li><li>IN RFB 1.187/2011</li><li>Portaria MCTI 9.563/2025</li><li>MCTI</li><li>FORMP&amp;D</li><li>Receita Federal</li><li>Manual de Frascati</li><li>EMBRAPII</li>
       </ul>
-      <p style="margin-top:26px">Quer avaliar um ativo antes? <a class="link-seta" href="diagnosticos.html">Faça um diagnóstico gratuito</a></p>
+      <p style="margin-top:26px">Quer avaliar um ativo antes? <a class="link-seta" href="https://iblt.com.br/diagnosticos.html">Faça um diagnóstico gratuito</a></p>
     </div>
   </div>
 </section>
@@ -216,9 +476,13 @@
   <div class="wrap">
     <div class="secao-topo">
       <div><span class="filete"></span><h2>Serviços relacionados</h2></div>
-      <a class="btn btn-linha" href="servicos.html">Ver todos os serviços</a>
+      <a class="btn btn-linha" href="https://iblt.com.br/servicos.html">Ver todos os serviços</a>
     </div>
-    <div class="grade" data-lista="servicos" data-excluir="lei-do-bem" data-limite="3"></div>
+    <div class="grade">
+<a class="cartao" href="https://iblt.com.br/servicos/captacao-de-recursos.html"><h3>Captação de Recursos</h3><p>Mapeamos a fonte de fomento certa e escrevemos a proposta de inovação, da ideia à submissão.</p><span class="cartao-ir">Ver como funciona</span></a>
+<a class="cartao" href="https://iblt.com.br/servicos/lei-de-informatica.html"><h3>Lei de Informática</h3><p>Incentivos para empresas de tecnologia da informação e automação que investem em P&amp;D.</p><span class="cartao-ir">Ver como funciona</span></a>
+<a class="cartao" href="https://iblt.com.br/servicos/propriedade-intelectual.html"><h3>Propriedade Intelectual</h3><p>Patentes, marcas, software e cultivares: patente concedida aumenta o benefício da Lei do Bem.</p><span class="cartao-ir">Ver como funciona</span></a>
+</div>
   </div>
 </section>
 
@@ -228,16 +492,20 @@
       <h2>Uma conversa de 20 minutos mostra se há um caminho.</h2>
       <p>Sem custo e sem compromisso.</p>
     </div>
-    <a class="btn btn-ouro" data-wa="Olá, quero saber quanto minha empresa pode recuperar com a Lei do Bem." href="https://wa.me/5531998675400">Quero saber quanto minha empresa pode recuperar</a>
+    <a class="btn btn-ouro" href="https://wa.me/5531998675400?text=Ol%C3%A1%2C%20quero%20saber%20quanto%20minha%20empresa%20pode%20recuperar%20com%20a%20Lei%20do%20Bem." target="_blank" rel="noopener">Quero saber quanto minha empresa pode recuperar</a>
   </div>
 </section>
 </main>
 
-<div id="site-footer"></div>
-
-<script src="iblt-config.js"></script>
-<script src="dados-servicos.js"></script>
-<script src="dados-casos.js"></script>
-<script src="site.js"></script>
+<footer class="rodape"><div class="wrap"><div class="rodape-grade">
+<div><a class="marca" href="https://iblt.com.br/" aria-label="IBLT, página inicial"><svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" fill="none"><line x1="60.5" y1="16" x2="66.5" y2="104" stroke-width="2.6"/><line x1="19.5" y1="56.8" x2="101.5" y2="43.2" stroke-width="2.6"/><line x1="66.5" y1="104" x2="77.2" y2="70.4" stroke-width="1.5"/><line x1="77.2" y1="70.4" x2="101.5" y2="43.2" stroke-width="1.5"/></g><g fill="currentColor"><circle cx="66.5" cy="104" r="6"/><circle cx="19.5" cy="56.8" r="5.2"/><circle cx="60.5" cy="16" r="4.7"/><circle cx="101.5" cy="43.2" r="4"/><circle cx="77.2" cy="70.4" r="3"/></g></svg><span><span class="marca-nome">IBLT</span><span class="marca-sub">Instituto Brasileiro de<br>Liderança Tecnológica</span></span></a><p>Atuamos na convergência da Tríplice Hélice, universidade, indústria e governo, para transformar inovação em recurso aprovado.</p></div>
+<div><h4>Serviços</h4><ul><li><a href="https://iblt.com.br/servicos/lei-do-bem.html">Lei do Bem</a></li><li><a href="https://iblt.com.br/servicos/captacao-de-recursos.html">Captação de Recursos</a></li><li><a href="https://iblt.com.br/servicos/lei-de-informatica.html">Lei de Informática</a></li><li><a href="https://iblt.com.br/servicos.html">Todos os serviços</a></li></ul></div>
+<div><h4>Institucional</h4><ul><li><a href="https://iblt.com.br/sobre.html">Sobre o IBLT</a></li><li><a href="https://iblt.com.br/casos.html">Casos de sucesso</a></li><li><a href="https://iblt.com.br/diagnosticos.html">Diagnósticos gratuitos</a></li><li><a href="https://iblt.com.br/contato.html">Contato</a></li></ul></div>
+<div><h4>Fale conosco</h4><ul><li><a href="https://wa.me/5531998675400?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20IBLT." target="_blank" rel="noopener">WhatsApp (31) 99867-5400</a></li><li><a href="mailto:advogadolucasmorais@gmail.com">advogadolucasmorais@gmail.com</a></li><li>Belo Horizonte, MG</li></ul></div>
+</div><div class="rodape-fim"><span>© <span id="ano">2026</span> IBLT, Instituto Brasileiro de Liderança Tecnológica. Todos os direitos reservados.</span><span>CNPJ 59.053.393/0001-44</span></div></div></footer>
+<script>
+/* Página independente: só o botão do menu no celular. */
+(function(){var b=document.querySelector(".menu-botao"),m=document.querySelector(".menu");if(b&&m)b.addEventListener("click",function(){var a=m.classList.toggle("aberto");b.setAttribute("aria-expanded",a?"true":"false");b.setAttribute("aria-label",a?"Fechar menu":"Abrir menu")});var y=document.getElementById("ano");if(y)y.textContent=new Date().getFullYear()})();
+</script>
 </body>
 </html>
