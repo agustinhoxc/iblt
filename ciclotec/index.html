@@ -252,6 +252,13 @@ form.lead-form{background:#fff;border-radius:26px;padding:clamp(24px,3.4vw,44px)
 .form-note{grid-column:1/-1;font-size:12px;color:rgba(11,31,19,.5);text-align:center;font-family:var(--mono);letter-spacing:.04em}
 .form-ok{display:none;grid-column:1/-1;text-align:center;padding:40px 10px}
 .form-ok h3{font-size:36px;margin:14px 0 8px}
+.ok-ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.ok-ctas .btn{padding:13px 20px;font-size:15px}
+.lead-form .ok-ctas .btn{grid-column:auto;padding:13px 20px}
+.lead-form .ok-ctas .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(11,31,19,.3)}
+.lead-form .ok-ctas .btn.ghost:hover{background:rgba(11,31,19,.05)}
+.form-status{grid-column:1/-1;text-align:center;font-size:14px;min-height:1em;color:rgba(11,31,19,.65)}
+.form-status.bad{color:#9A3B1E}
 .lead-form.sent>*:not(.form-ok){display:none}
 .lead-form.sent .form-ok{display:block}
 @media(max-width:900px){.cap-grid{grid-template-columns:1fr}form.lead-form{grid-template-columns:1fr}}
@@ -603,11 +610,16 @@ footer small{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
       <label class="consent"><input type="checkbox" name="lgpd" required> Autorizo a CicloTec a usar estes dados para contato comercial, conforme a LGPD. Nada de spam.</label>
       <button class="btn" type="submit">Quero a apresentação técnica
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
       <p class="form-note">Resposta em até 2 dias úteis · dados técnicos somente sob NDA<br>Prefere e-mail? <a href="mailto:contato.ciclotec@gmail.com">contato.ciclotec@gmail.com</a></p>
       <div class="form-ok" role="status">
         <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#0F2A1A"/><path d="M18 29l7 7 14-15" fill="none" stroke="#8BC860" stroke-width="3" stroke-linecap="round"/></svg>
-        <h3>Semente plantada.</h3>
-        <p style="color:rgba(11,31,19,.7)">Recebemos seu contato. Em breve nossa equipe fala com você.</p>
+        <h3 id="ok-title">Semente plantada.</h3>
+        <p id="ok-text" style="color:rgba(11,31,19,.7)">Recebemos seu contato. Em breve nossa equipe fala com você.</p>
+        <div class="ok-ctas">
+          <a class="btn" id="ok-wa" href="#" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.2-.4.6-1.3a.4.4 0 000-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.7 11.7 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.3 2.2 2.2 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Continuar no WhatsApp</a>
+          <a class="btn ghost" id="ok-mail" href="#">Enviar por e-mail</a>
+        </div>
       </div>
     </form>
   </div>
@@ -652,12 +664,16 @@ footer small{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="/iblt-config.js"></script>
 <script>
-/* ===== Configuração do formulário =====
-   GitHub Pages não processa formulários. Cole aqui a URL do App da Web do Google Apps Script
-   (termina em /exec) — veja o arquivo google-apps-script.gs. Também aceita Formspree.
-   Se ficar vazio, o envio abre o e-mail do visitante com os dados preenchidos. */
-const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbwVCzOM_2FxkLpE_9uZZdaUR8qW6hj_LVH_aAKsC92zTjkhTIT0soI6Zr4kV3PtJWwW/exec";
+/* ===== Configuração do formulário (estilo IBLT) =====
+   Usa a MESMA configuração do site: /iblt-config.js (IBLT_CONFIG.webAppUrl e whatsapp).
+   Se o IBLT trocar a URL da planilha lá, esta página acompanha sozinha.
+   Os valores abaixo só valem se o iblt-config.js não carregar. */
+const CFG_PADRAO = {
+  webAppUrl: "https://script.google.com/macros/s/AKfycbwxWQksW24v5OQGlX2fclmcYMS9kPFhOKUFHqPFiHUbd5tP4rvoQD02BHs9qp0r5dH8Bw/exec",
+  whatsapp: "5531998675400"
+};
 const CONTACT_EMAIL = "contato.ciclotec@gmail.com";
 
 (() => {
@@ -729,29 +745,46 @@ const CONTACT_EMAIL = "contato.ciclotec@gmail.com";
   }
   document.querySelectorAll('canvas.art').forEach(makeArt);
 
-  /* ===== Formulário ===== */
+  /* ===== Formulário (mesmo padrão dos diagnósticos do IBLT) ===== */
   const form = document.getElementById('leadForm');
+  const status = document.getElementById('formStatus');
+  const ROTULOS = {nome:'Nome',email:'E-mail',organizacao:'Organização',whatsapp:'WhatsApp',perfil:'Perfil',escala:'Escala',estado:'Estado',mensagem:'Mensagem'};
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if(!form.checkValidity()){ form.reportValidity(); return; }
-    const data = Object.fromEntries(new FormData(form));
-    if(FORM_ENDPOINT){
-      const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.style.opacity = .6;
-      data.pagina = location.href;
+    const d = Object.fromEntries(new FormData(form));
+    if(d._gotcha) return;                                   // robô
+    const cfg = Object.assign({}, CFG_PADRAO, window.IBLT_CONFIG || {});
+    const linhas = Object.keys(ROTULOS).filter(k => d[k]).map(k => ROTULOS[k] + ': ' + d[k]);
+    const texto = 'Olá! Vim pela página da CicloTec e quero receber a apresentação técnica.\n\n' + linhas.join('\n');
+    document.getElementById('ok-wa').href = 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(texto);
+    document.getElementById('ok-mail').href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('CicloTec · Apresentação técnica · ' + (d.organizacao || d.nome)) + '&body=' + encodeURIComponent(texto);
+
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.style.opacity = .6;
+    status.className = 'form-status'; status.textContent = 'Enviando…';
+    let salvo = false;
+    if(/^https:\/\/script\.google\.com\//.test(cfg.webAppUrl || '')){
+      const registro = {
+        tipo: 'CicloTec', slug: 'ciclotec', ativo: 'CicloTec · ' + (d.organizacao || d.nome),
+        contato_nome: d.nome, contato_email: d.email, contato_tel: d.whatsapp || null, contato_org: d.organizacao || null,
+        perfil: d.perfil || null, escala: d.escala || null, estado: d.estado || null, mensagem: d.mensagem || null,
+        dados: { nome: d.nome, email: d.email, organizacao: d.organizacao, whatsapp: d.whatsapp, perfil: d.perfil, escala: d.escala, estado: d.estado, mensagem: d.mensagem },
+        data_envio: new Date().toISOString(), pagina: location.pathname, consentimento: !!d.lgpd
+      };
       try{
-        if(/script\.google\.com/.test(FORM_ENDPOINT)){
-          // Google Apps Script: envio simples (sem pré-checagem CORS)
-          await fetch(FORM_ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams(data)});
-        } else {
-          const r = await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:new URLSearchParams(data)}); if(!r.ok) throw 0;
-        }
-      }
-      catch(_){ btn.disabled = false; btn.style.opacity = 1; alert('Não foi possível enviar agora. Tente novamente ou escreva para '+CONTACT_EMAIL); return; }
-    } else {
-      const body = Object.entries(data).filter(([k])=>!['lgpd','formulario','_gotcha'].includes(k)).map(([k,v])=>`${k}: ${v}`).join('\n');
-      location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('CicloTec · Apresentação técnica')}&body=${encodeURIComponent(body)}`;
+        // text/plain de propósito: evita o preflight de CORS no Apps Script (igual aos diagnósticos)
+        const r = await fetch(cfg.webAppUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(registro)});
+        let j = {}; try{ j = await r.json(); }catch(_){}
+        salvo = r.ok && j.ok !== false;
+      }catch(_){ salvo = false; }
+    }
+    btn.disabled = false; btn.style.opacity = 1; status.textContent = '';
+    if(!salvo){
+      document.getElementById('ok-title').textContent = 'Falta só um clique.';
+      document.getElementById('ok-text').textContent = 'Não conseguimos registrar online agora. Envie pelo WhatsApp ou por e-mail: a mensagem já vai pronta.';
     }
     form.classList.add('sent');
+    form.scrollIntoView({behavior:'smooth', block:'center'});
   });
 
   if(reduce || !window.gsap){ return; }
